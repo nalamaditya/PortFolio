@@ -79,7 +79,7 @@ ul { list-style: none; }
 .cursor {
   position: fixed;
   top: 0; left: 0;
-  width: 24px; height: 24px;
+  width: 18px; height: 18px;
   border-radius: 50%;
   border: 1.5px solid var(--accent);
   transform: translate(-50%, -50%);
@@ -91,13 +91,13 @@ ul { list-style: none; }
   mix-blend-mode: difference;
 }
 .cursor.active {
-  width: 66px; height: 66px;
+  width: 42px; height: 42px;
   background: var(--accent);
   border-color: var(--accent);
   mix-blend-mode: normal;
 }
 .cursor-label {
-  font-size: 0.58rem;
+  font-size: 0.48rem;
   font-weight: 700;
   color: #05050a;
   opacity: 0;
