@@ -521,11 +521,10 @@
     const form = e.target;
     const status = $("form-status");
     const btn = form.querySelector('button[type="submit"]');
-    const inputs = form.querySelectorAll("input, textarea");
-    const name = inputs[0]?.value?.trim() || "Portfolio Visitor";
-    const email = inputs[1]?.value?.trim() || "";
-    const subject = inputs[2]?.value?.trim() || "New message from portfolio";
-    const message = inputs[3]?.value?.trim() || "";
+    const name = ($("f-name")?.value || "").trim() || "Portfolio Visitor";
+    const email = ($("f-email")?.value || "").trim();
+    const subject = ($("f-subject")?.value || "").trim() || "New message from portfolio";
+    const message = ($("f-msg")?.value || "").trim();
 
     if (btn) btn.disabled = true;
     status.textContent = ">> Sending message directly to inbox...";
@@ -536,6 +535,7 @@
     fd.append("email", email);
     fd.append("subject", `[Portfolio] ${subject}`);
     fd.append("message", message);
+    fd.append("Idea / Message", message);
     fd.append("from_name", "Nalam Aditya Portfolio");
 
     try {
