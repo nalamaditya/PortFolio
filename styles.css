@@ -631,3 +631,24 @@ main { position: relative; z-index: 10; }
     grid-template-columns: 1fr !important;
   }
 }
+
+
+/* Typing caret on scroll-revealed bio words */
+#scrub-bio .w.typing-caret {
+  position: relative;
+}
+#scrub-bio .w.typing-caret::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  background: var(--accent, #8b5cf6);
+  box-shadow: 0 0 8px var(--accent, #8b5cf6);
+  animation: bioCaretBlink 0.75s step-end infinite;
+}
+@keyframes bioCaretBlink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}

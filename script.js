@@ -656,7 +656,10 @@
     const aboutRect = $("about").getBoundingClientRect();
     const aProg = Math.min(1, Math.max(0, (window.innerHeight * 0.78 - aboutRect.top) / (aboutRect.height * 0.75)));
     const litCount = Math.floor(aProg * bioWords.length);
-    bioWords.forEach((w, i) => w.classList.toggle("lit", i <= litCount));
+    bioWords.forEach((w, i) => {
+      w.classList.toggle("lit", i <= litCount);
+      w.classList.toggle("typing-caret", i === litCount && aProg > 0 && litCount < bioWords.length - 1);
+    });
 
     // 03 SKILLS Dual Velocity Marquees
     ribOffset += 0.65 + velocity * 0.38;
