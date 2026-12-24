@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-accent="acid">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portfolio — Creative Lab</title>
+  <title>Portfolio — Interactive 3D World</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -13,300 +13,337 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Background Canvas & Grain -->
-  <canvas id="bg-canvas" aria-hidden="true"></canvas>
-  <div class="noise-overlay" aria-hidden="true"></div>
-  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
-  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+  <!-- Custom Shader + 3D WebGL Background -->
+  <canvas id="bg-gl" aria-hidden="true"></canvas>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
 
-  <!-- Top Scroll Progress -->
-  <div class="scroll-progress" id="scroll-progress"></div>
+  <!-- Custom Contextual Cursor -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor-label mono" id="cursor-label"></span>
+  </div>
 
-  <!-- Floating HUD Navbar -->
-  <header class="navbar" id="navbar">
-    <a href="#home" class="brand" id="nav-logo">YN<span>//</span></a>
-
-    <nav class="nav-links" id="nav-links" aria-label="Primary navigation">
-      <a href="#about">About</a>
-      <a href="#skills">Stack</a>
-      <a href="#projects">Work</a>
-      <a href="#experience">Journey</a>
-      <a href="#certifications">Awards</a>
-      <a href="#writing">Notes</a>
+  <!-- Top Telemetry HUD -->
+  <header class="hud">
+    <a href="#hero" class="hud-logo" id="nav-logo">YN<span>//</span></a>
+    <nav class="hud-nav" aria-label="Sections">
+      <a href="#about">Identity</a>
+      <a href="#skills">Arsenal</a>
+      <a href="#projects">Showcase</a>
+      <a href="#journey">Timeline</a>
+      <a href="#signals">Signals</a>
       <a href="#contact">Contact</a>
     </nav>
-
-    <div class="nav-actions">
-      <button class="cmd-trigger" id="cmd-trigger" title="Open Command Palette (Ctrl+K)">
-        <span>⌘K</span>
-      </button>
-      <a href="#" class="btn-hud" id="nav-resume" target="_blank" rel="noopener">Resume ↗</a>
-      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
-        <span></span><span></span>
-      </button>
+    <div class="hud-right">
+      <span class="mono telemetry" id="hud-telemetry">00% · 01</span>
+      <button class="cmd-btn mono" id="cmd-open" title="Command Shell (Ctrl+K)">⌘K</button>
     </div>
   </header>
 
+  <!-- Chapter Progress Bar -->
+  <div class="rail" id="rail" aria-label="Scroll progress">
+    <a href="#hero" class="rail-item active" data-title="PORTAL"></a>
+    <a href="#about" class="rail-item" data-title="IDENTITY"></a>
+    <a href="#skills" class="rail-item" data-title="ARSENAL"></a>
+    <a href="#projects" class="rail-item" data-title="SHOWCASE"></a>
+    <a href="#journey" class="rail-item" data-title="TIMELINE"></a>
+    <a href="#signals" class="rail-item" data-title="SIGNALS"></a>
+    <a href="#contact" class="rail-item" data-title="CONTACT"></a>
+  </div>
+
   <main>
-    <!-- HERO -->
-    <section id="home" class="hero">
-      <div class="container hero-layout">
-        <div class="hero-left">
-          <div class="status-pill">
-            <span class="pulse-dot"></span>
-            <span id="availability-text">OPEN TO OPPORTUNITIES</span>
-            <span class="sep">|</span>
-            <span id="live-clock" class="mono">00:00:00</span>
-          </div>
-
-          <p class="hero-kicker mono" id="hero-greeting">HI, MY NAME IS</p>
-          <h1 class="hero-title glitch" id="hero-name" data-text="YOUR NAME">YOUR NAME</h1>
-          <h2 class="hero-role" id="hero-role">Full-Stack Developer & Designer</h2>
-          <p class="hero-tagline" id="hero-tagline">
-            I build fast, accessible, and user-focused digital products from idea to production.
-          </p>
-
-          <div class="hero-cta">
-            <a href="#projects" class="btn-primary magnetic">Explore Work <span>→</span></a>
-            <button class="btn-ghost magnetic" id="copy-email-hero">Copy Email</button>
-          </div>
-
-          <div class="hero-socials" id="hero-socials"></div>
+    <!-- ===================================================
+         01. HERO — PINNED SCROLL-ZOOM BLAST-DOOR PORTAL
+         =================================================== -->
+    <section id="hero" class="hero-track" data-idx="01">
+      <div class="hero-sticky">
+        <div class="hero-badge mono">
+          <span class="live-dot"></span>
+          <span id="hero-availability">OPEN TO OPPORTUNITIES</span>
+          <span class="sep">|</span>
+          <span id="live-clock">00:00:00</span>
         </div>
 
-        <div class="hero-right">
-          <div class="holo-frame tilt-card" id="avatar-card">
-            <div class="holo-glow"></div>
-            <div class="holo-corners"><i></i><i></i><i></i><i></i></div>
-            <div class="avatar-box" id="hero-avatar">YN</div>
-            <div class="holo-meta">
-              <div>
-                <span class="mono muted">LOCATION</span>
-                <strong id="avatar-location">City, Country</strong>
+        <div class="portal-doors">
+          <div class="door door-top">
+            <span class="mono eyebrow" id="hero-greeting">HI, MY NAME IS</span>
+            <h1 class="hero-word" id="hero-name-top">YOUR</h1>
+          </div>
+          <div class="door door-bottom">
+            <h1 class="hero-word stroke" id="hero-name-bottom">NAME</h1>
+            <p class="hero-role" id="hero-role">Full-Stack Developer & Designer</p>
+          </div>
+        </div>
+
+        <p class="hero-tagline" id="hero-tagline"></p>
+
+        <div class="hero-actions">
+          <a href="#projects" class="btn-magnetic btn-primary" data-cursor="GO">Enter Showcase →</a>
+          <button class="btn-magnetic btn-glass" id="open-shell-hero" data-cursor="SHELL">Open Terminal <span class="mono" style="opacity:0.75">⌘K</span></button>
+        </div>
+
+        <div class="social-bar" id="hero-socials"></div>
+
+        <div class="scroll-hint mono">
+          <span>SCROLL TO BREACH</span>
+          <div class="hint-line"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         02. ABOUT — WORD-SCRUB BIO + DRAGGABLE FOIL ID PASS
+         =================================================== -->
+    <section id="about" class="section about-section" data-idx="02">
+      <div class="container">
+        <div class="sec-head">
+          <span class="mono eyebrow">[ 02 // IDENTITY LAB ]</span>
+          <h2 class="sec-title">Grab the pass. Read the story.</h2>
+        </div>
+
+        <div class="about-grid">
+          <!-- Draggable 3D Foil ID Badge -->
+          <div class="badge-stage" data-cursor="DRAG">
+            <div class="lanyard-strap"></div>
+            <div class="id-pass" id="id-pass">
+              <div class="id-foil"></div>
+              <div class="id-meta mono">
+                <span>CREATIVE PASS</span>
+                <span id="id-year">2026</span>
               </div>
-              <div>
-                <span class="mono muted">STATUS</span>
-                <strong id="avatar-status">Available</strong>
+              <div class="id-photo" id="hero-avatar">YN</div>
+              <div class="id-name" id="id-name">YOUR NAME</div>
+              <div class="id-role mono" id="id-role">DEVELOPER</div>
+              <div class="id-bottom mono">
+                <span id="id-loc">CITY, COUNTRY</span>
+                <span class="id-chip">● ACTIVE</span>
               </div>
             </div>
+            <p class="mono badge-hint">↔ DRAG · RELEASE TO SNAP</p>
           </div>
 
-          <!-- Mini Terminal Preview -->
-          <div class="mini-terminal">
-            <div class="term-bar">
-              <span></span><span></span><span></span>
-              <em class="mono">~/portfolio/shell</em>
+          <!-- Scroll-Scrubbed Highlighting Bio + Flip Facts -->
+          <div class="about-content">
+            <div class="scrub-bio" id="scrub-bio"></div>
+            <div class="flip-grid" id="flip-facts"></div>
+            <div class="stats-strip" id="stats-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         03. SKILLS — VELOCITY MARQUEES + LIVE RADAR HUD
+         =================================================== -->
+    <section id="skills" class="section skills-section" data-idx="03">
+      <div class="container">
+        <div class="sec-head">
+          <span class="mono eyebrow">[ 03 // ARSENAL ]</span>
+          <h2 class="sec-title">Scroll faster to warp the stack.</h2>
+        </div>
+      </div>
+
+      <!-- Dual Opposing Velocity-Reactive Ribbons -->
+      <div class="ribbon-wrap">
+        <div class="ribbon ribbon-1" id="ribbon-1"></div>
+        <div class="ribbon ribbon-2" id="ribbon-2"></div>
+      </div>
+
+      <div class="container">
+        <div class="arsenal-grid">
+          <div class="node-matrix" id="node-matrix"></div>
+          <div class="radar-panel glass">
+            <div class="mono eyebrow">LIVE_SKILL_RADAR</div>
+            <canvas id="radar-canvas" width="280" height="250"></canvas>
+            <div class="insp-box">
+              <div class="insp-top">
+                <strong id="insp-name">Select a Node</strong>
+                <span class="mono accent" id="insp-pct">92%</span>
+              </div>
+              <p class="muted mono" id="insp-cat" style="font-size:0.74rem;">CATEGORY</p>
+              <div class="bar-track"><div class="bar-fill" id="insp-bar" style="width:92%"></div></div>
             </div>
-            <div class="term-body mono" id="term-output">
-              <div><span class="accent">$</span> whoami</div>
-              <div class="muted" id="term-whoami">creative_engineer</div>
-              <div><span class="accent">$</span> hint</div>
-              <div class="muted">press <kbd>Ctrl+K</kbd> for command palette</div>
-            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- KINETIC MARQUEE -->
-    <div class="marquee-wrap" aria-hidden="true">
-      <div class="marquee-track" id="marquee-track-1"></div>
-    </div>
-
-    <!-- ABOUT (BENTO GRID) -->
-    <section id="about" class="section">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow mono">[ 01 / ABOUT ]</span>
-          <h2 class="section-title">Beyond the code.</h2>
-        </div>
-
-        <div class="bento-grid">
-          <div class="bento-card bento-bio spotlight tilt-card">
-            <div class="card-label mono">BIO.MD</div>
-            <div id="about-paragraphs"></div>
-          </div>
-
-          <div class="bento-card bento-facts spotlight tilt-card">
-            <div class="card-label mono">QUICK_FACTS</div>
-            <ul class="facts-list" id="quick-facts"></ul>
-          </div>
-
-          <div class="bento-stats" id="stats-grid"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SKILLS -->
-    <section id="skills" class="section">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow mono">[ 02 / ARSENAL ]</span>
-          <h2 class="section-title">Tools I bend to my will.</h2>
-        </div>
-        <div class="skills-grid" id="skills-grid"></div>
-      </div>
-    </section>
-
-    <!-- PROJECTS -->
-    <section id="projects" class="section">
-      <div class="container">
-        <div class="section-head head-row">
+    <!-- ===================================================
+         04. PROJECTS — PINNED HORIZONTAL CINEMA SCROLL
+         =================================================== -->
+    <section id="projects" class="hscroll-track" data-idx="04">
+      <div class="hscroll-sticky">
+        <div class="hscroll-hud">
           <div>
-            <span class="eyebrow mono">[ 03 / SELECTED WORK ]</span>
-            <h2 class="section-title">Things I've built.</h2>
+            <span class="mono eyebrow">[ 04 // HORIZONTAL SHOWCASE ]</span>
+            <h2 class="hscroll-title">Selected Work.</h2>
           </div>
           <div class="filter-bar" id="project-filters"></div>
+          <div class="hscroll-counter mono" id="hscroll-counter">01 / 04</div>
         </div>
-        <div class="projects-grid" id="projects-grid"></div>
+
+        <div class="hscroll-viewport">
+          <div class="hscroll-rail" id="hscroll-rail"></div>
+        </div>
+
+        <div class="hscroll-bar"><div class="hscroll-fill" id="hscroll-fill"></div></div>
       </div>
     </section>
 
-    <!-- EXPERIENCE & EDUCATION -->
-    <section id="experience" class="section">
+    <!-- ===================================================
+         05. JOURNEY — SCROLL-DRAWN NEON SVG SPINE TIMELINE
+         =================================================== -->
+    <section id="journey" class="section journey-section" data-idx="05">
       <div class="container">
-        <div class="section-head">
-          <span class="eyebrow mono">[ 04 / TIMELINE ]</span>
-          <h2 class="section-title">Experience & Education.</h2>
-        </div>
-        <div class="journey-grid">
+        <div class="sec-head head-split">
           <div>
-            <h3 class="col-title mono">// EXPERIENCE</h3>
-            <div class="timeline" id="experience-timeline"></div>
+            <span class="mono eyebrow">[ 05 // TIMELINE ]</span>
+            <h2 class="sec-title">Path & Milestones.</h2>
           </div>
-          <div>
-            <h3 class="col-title mono">// EDUCATION</h3>
-            <div class="timeline" id="education-timeline"></div>
+          <div class="tab-switch">
+            <button class="tab-btn active" data-tab="experience">Experience</button>
+            <button class="tab-btn" data-tab="education">Education</button>
           </div>
         </div>
+
+        <div class="spine-wrap" id="spine-wrap">
+          <svg class="spine-svg" id="spine-svg" viewBox="0 0 12 600" preserveAspectRatio="none">
+            <path d="M6 0 L6 600" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+            <path id="spine-progress" d="M6 0 L6 600" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <div class="timeline-items" id="journey-list"></div>
+        </div>
       </div>
     </section>
 
-    <!-- CERTIFICATIONS -->
-    <section id="certifications" class="section">
+    <!-- ===================================================
+         06. SIGNALS — 3D FLING CARD DECK + INDEX
+         =================================================== -->
+    <section id="signals" class="section signals-section" data-idx="06">
       <div class="container">
-        <div class="section-head">
-          <span class="eyebrow mono">[ 05 / RECOGNITION ]</span>
-          <h2 class="section-title">Awards & Certifications.</h2>
-        </div>
-        <div class="certs-grid" id="certs-grid"></div>
-      </div>
-    </section>
-
-    <!-- TESTIMONIALS -->
-    <section id="testimonials" class="section">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow mono">[ 06 / SIGNALS ]</span>
-          <h2 class="section-title">What people say.</h2>
-        </div>
-        <div class="testimonials-grid" id="testimonials-grid"></div>
-      </div>
-    </section>
-
-    <!-- WRITING -->
-    <section id="writing" class="section">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow mono">[ 07 / TRANSMISSIONS ]</span>
-          <h2 class="section-title">Articles & Notes.</h2>
-        </div>
-        <div class="writing-grid" id="writing-grid"></div>
-      </div>
-    </section>
-
-    <!-- CONTACT -->
-    <section id="contact" class="section contact-section">
-      <div class="container">
-        <div class="contact-hero">
-          <span class="eyebrow mono">[ 08 / INITIATE CONTACT ]</span>
-          <h2 class="giant-cta">LET'S BUILD<br /><span class="accent-text">SOMETHING WILD.</span></h2>
-          <p class="muted" id="contact-subtitle">
-            Have a project, role, or idea in mind? Send me a message and I'll get back to you soon.
-          </p>
+        <div class="sec-head">
+          <span class="mono eyebrow">[ 06 // SIGNALS ]</span>
+          <h2 class="sec-title">Awards, Praise & Writing.</h2>
         </div>
 
-        <div class="contact-grid">
-          <div class="bento-card spotlight">
-            <div class="card-label mono">DIRECT_CHANNELS</div>
-            <div id="contact-details"></div>
-            <div class="hero-socials" id="contact-socials" style="margin-top: 1.5rem;"></div>
+        <div class="signals-grid">
+          <!-- Tactile 3D Stacked Card Deck for Testimonials -->
+          <div class="stack-col">
+            <span class="mono eyebrow">// TESTIMONIAL DECK (CLICK TO FLING)</span>
+            <div class="card-stack" id="testimonial-stack" data-cursor="NEXT"></div>
+            <div class="stack-controls">
+              <button class="pill-btn mono" id="deck-prev">← Prev</button>
+              <span class="mono muted" id="deck-count">1 / 2</span>
+              <button class="pill-btn mono" id="deck-next">Next →</button>
+            </div>
           </div>
 
-          <form class="bento-card contact-form" id="contact-form">
-            <div class="card-label mono">SEND_MESSAGE.SH</div>
-            <div class="form-row">
-              <label for="name" class="mono">NAME</label>
-              <input type="text" id="name" placeholder="Jane Doe" required />
-            </div>
-            <div class="form-row">
-              <label for="email" class="mono">EMAIL</label>
-              <input type="email" id="email" placeholder="jane@example.com" required />
-            </div>
-            <div class="form-row">
-              <label for="subject" class="mono">SUBJECT</label>
-              <input type="text" id="subject" placeholder="Let's build something cool" required />
-            </div>
-            <div class="form-row">
-              <label for="message" class="mono">MESSAGE</label>
-              <textarea id="message" rows="4" placeholder="Tell me everything..." required></textarea>
-            </div>
-            <button type="submit" class="btn-primary magnetic" style="width: 100%; justify-content: center;">
-              Transmit Message ↗
+          <!-- Certifications Holographic Tiles -->
+          <div class="stack-col">
+            <span class="mono eyebrow">// CERTIFICATIONS & AWARDS</span>
+            <div class="certs-list" id="certs-list"></div>
+          </div>
+
+          <!-- Writing Index -->
+          <div class="stack-col">
+            <span class="mono eyebrow">// ARTICLES & NOTES</span>
+            <div class="writing-list" id="writing-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         07. CONTACT — MAGNETIC PORTAL + PARTICLE BURST
+         =================================================== -->
+    <section id="contact" class="section contact-section" data-idx="07">
+      <div class="container">
+        <div class="contact-layout">
+          <div class="contact-left">
+            <span class="mono eyebrow">[ 07 // TRANSMIT ]</span>
+            <h2 class="giant-contact">LET'S BUILD<br /><span class="accent">THE FUTURE.</span></h2>
+            <p class="muted" id="contact-subtitle"></p>
+
+            <button class="portal-cta btn-magnetic" id="copy-email-burst" data-cursor="COPY">
+              <span class="mono">ONE-CLICK COPY</span>
+              <strong id="cta-email">you@example.com</strong>
             </button>
-            <p class="form-status mono" id="form-status"></p>
+
+            <div class="contact-meta mono" id="contact-meta"></div>
+            <div class="social-bar" id="contact-socials"></div>
+          </div>
+
+          <form class="glass contact-form" id="contact-form">
+            <div class="mono eyebrow">// DIRECT_SIGNAL.FORM</div>
+            <input type="text" id="f-name" placeholder="Your name" required />
+            <input type="email" id="f-email" placeholder="Your email" required />
+            <input type="text" id="f-subject" placeholder="Subject" required />
+            <textarea id="f-msg" rows="4" placeholder="Pitch your wildest idea..." required></textarea>
+            <button type="submit" class="btn-magnetic btn-primary" style="width:100%;justify-content:center;">Launch Message ↗</button>
+            <p class="mono accent form-status" id="form-status"></p>
           </form>
         </div>
+
+        <footer class="footer mono">
+          <span id="footer-copy">© 2026 YOUR NAME</span>
+          <a href="#hero">↑ RETURN TO PORTAL</a>
+        </footer>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <p class="mono" id="footer-copy">© 2026 YOUR NAME</p>
-      <a href="#home" class="mono back-top">↑ BACK TO TOP</a>
-    </div>
-  </footer>
-
-  <!-- Floating Vibe/Accent Switcher Dock -->
-  <div class="vibe-dock" aria-label="Accent color switcher">
-    <span class="mono dock-label">VIBE</span>
-    <button class="vibe-btn active" data-set-accent="acid" style="--swatch:#c8ff00" title="Acid Lime"></button>
-    <button class="vibe-btn" data-set-accent="cyber" style="--swatch:#00f0ff" title="Cyber Cyan"></button>
-    <button class="vibe-btn" data-set-accent="hyper" style="--swatch:#ff2e93" title="Hyper Magenta"></button>
-    <button class="vibe-btn" data-set-accent="solar" style="--swatch:#ff7a00" title="Solar Amber"></button>
-  </div>
-
-  <!-- Case Study Slide-Over Drawer -->
-  <div class="drawer-backdrop" id="project-drawer" aria-hidden="true">
-    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-      <button class="drawer-close" id="drawer-close" aria-label="Close case study">×</button>
+  <!-- Slide-Over Case Study Drawer -->
+  <div class="drawer-bg" id="project-drawer" aria-hidden="true">
+    <aside class="drawer glass" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <button class="drawer-close" id="drawer-close" aria-label="Close">×</button>
       <div class="drawer-banner" id="drawer-banner"></div>
-      <div class="drawer-content">
-        <span class="mono accent" id="drawer-category"></span>
+      <div class="drawer-body">
+        <span class="mono accent" id="drawer-cat"></span>
         <h3 id="drawer-title"></h3>
-        <p class="muted" id="drawer-description"></p>
-        <div class="drawer-block">
-          <h4 class="mono">// KEY HIGHLIGHTS</h4>
-          <ul id="drawer-highlights"></ul>
-        </div>
-        <div class="tag-list" id="drawer-tags"></div>
+        <p class="muted" id="drawer-desc"></p>
+        <ul id="drawer-highlights" class="drawer-list"></ul>
+        <div class="tag-row" id="drawer-tags"></div>
         <div class="drawer-links" id="drawer-links"></div>
       </div>
     </aside>
   </div>
 
-  <!-- Command Palette (Ctrl+K) -->
-  <div class="cmd-backdrop" id="cmd-palette" aria-hidden="true">
-    <div class="cmd-box" role="dialog" aria-modal="true" aria-label="Command palette">
-      <input type="text" id="cmd-input" class="mono" placeholder="Type a command or jump to section..." autocomplete="off" />
-      <ul id="cmd-list"></ul>
+  <!-- Command Palette / Interactive Terminal Modal (Ctrl+K) -->
+  <div class="cmd-bg" id="cmd-modal" aria-hidden="true">
+    <div class="cmd-box glass" role="dialog" aria-modal="true" aria-label="Interactive Terminal">
+      <div class="cmd-head mono">
+        <span class="live-dot"></span>
+        <span>INTERACTIVE SHELL — type "help" or pick a shortcut</span>
+        <button id="cmd-close">ESC</button>
+      </div>
+      <div class="cmd-log mono" id="cmd-log"></div>
+      <form class="cmd-form" id="cmd-form">
+        <span class="mono accent">&gt;</span>
+        <input id="cmd-input" class="mono" type="text" placeholder="help | about | skills | projects | journey | signals | contact | email | clear" autocomplete="off" />
+      </form>
+      <div class="cmd-chips">
+        <button class="pill-btn mono" data-cmd="about">about</button>
+        <button class="pill-btn mono" data-cmd="skills">skills</button>
+        <button class="pill-btn mono" data-cmd="projects">projects</button>
+        <button class="pill-btn mono" data-cmd="journey">journey</button>
+        <button class="pill-btn mono" data-cmd="email">copy email</button>
+        <button class="pill-btn mono" data-cmd="contact">contact</button>
+      </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
   <div class="toast mono" id="toast"></div>
 
+  <!-- Live Palette Switcher Dock -->
+  <div class="palette-dock" aria-label="Theme palette switcher">
+    <span class="mono pal-label">THEME</span>
+    <button class="pal-btn active" data-palette="aura" style="--sw: linear-gradient(135deg,#8b5cf6,#38bdf8)" title="Aura Violet"></button>
+    <button class="pal-btn" data-palette="noir" style="--sw: linear-gradient(135deg,#f8fafc,#f5c563)" title="Noir Gold"></button>
+    <button class="pal-btn" data-palette="crimson" style="--sw: linear-gradient(135deg,#ff3b6b,#ff8a5b)" title="Crimson"></button>
+    <button class="pal-btn" data-palette="abyss" style="--sw: linear-gradient(135deg,#2dd4bf,#60a5fa)" title="Abyss Teal"></button>
+  </div>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script src="data.js"></script>
   <script src="script.js"></script>
 </body>

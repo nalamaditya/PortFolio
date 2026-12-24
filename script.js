@@ -1,10 +1,68 @@
 (function () {
   const data = window.portfolioData;
   if (!data) return;
-
   const $ = (id) => document.getElementById(id);
+  const p = data.profile;
 
-  // Toast helper
+  // ---------- Live Palette State ----------
+  const palettes = {
+    aura: {
+      hex: "#a78bfa",
+      hex2: "#38bdf8",
+      rgb: "167, 139, 250",
+      tHex: 0xa78bfa,
+      sHex: 0x38bdf8,
+      gA: [0.18, 0.08, 0.36],
+      gB: [0.05, 0.24, 0.42],
+    },
+    noir: {
+      hex: "#f5c563",
+      hex2: "#e2e8f0",
+      rgb: "245, 197, 99",
+      tHex: 0xf5c563,
+      sHex: 0xe2e8f0,
+      gA: [0.22, 0.16, 0.07],
+      gB: [0.18, 0.2, 0.24],
+    },
+    crimson: {
+      hex: "#ff4778",
+      hex2: "#ff9a62",
+      rgb: "255, 71, 120",
+      tHex: 0xff4778,
+      sHex: 0xff9a62,
+      gA: [0.34, 0.05, 0.16],
+      gB: [0.36, 0.16, 0.08],
+    },
+    abyss: {
+      hex: "#2dd4bf",
+      hex2: "#60a5fa",
+      rgb: "45, 212, 191",
+      tHex: 0x2dd4bf,
+      sHex: 0x60a5fa,
+      gA: [0.04, 0.24, 0.26],
+      gB: [0.07, 0.18, 0.38],
+    },
+  };
+  let curPalette = palettes.aura;
+  let glUpdatePalette = null;
+
+  function applyPalette(name) {
+    const pal = palettes[name] || palettes.aura;
+    curPalette = pal;
+    document.documentElement.setAttribute("data-palette", name);
+    localStorage.setItem("portfolio-palette", name);
+    document.querySelectorAll(".pal-btn").forEach((b) => b.classList.toggle("active", b.dataset.palette === name));
+    if (typeof glUpdatePalette === "function") glUpdatePalette(pal);
+    if (typeof activeRadarCat === "string") drawRadar(activeRadarCat);
+  }
+  document.querySelectorAll(".pal-btn").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      applyPalette(btn.dataset.palette);
+      showToast(`THEME → ${btn.dataset.palette.toUpperCase()}`);
+    })
+  );
+
+  // ---------- Toast & FX Particle Burst ----------
   let toastTimer;
   function showToast(msg) {
     const t = $("toast");
@@ -14,187 +72,267 @@
     toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
   }
 
-  // Accent / Vibe switcher
-  const savedAccent = localStorage.getItem("portfolio-accent") || "acid";
-  setAccent(savedAccent);
-
-  function setAccent(accent) {
-    document.documentElement.setAttribute("data-accent", accent);
-    localStorage.setItem("portfolio-accent", accent);
-    document.querySelectorAll(".vibe-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.setAccent === accent);
-    });
+  const fxCanvas = $("fx-canvas");
+  const fx = fxCanvas.getContext("2d");
+  const bursts = [];
+  function resizeFx() {
+    fxCanvas.width = window.innerWidth;
+    fxCanvas.height = window.innerHeight;
   }
+  resizeFx();
+  window.addEventListener("resize", resizeFx);
 
-  document.querySelectorAll(".vibe-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      setAccent(btn.dataset.setAccent);
-      showToast(`Vibe switched → ${btn.dataset.setAccent.toUpperCase()}`);
-    });
+  function spawnBurst(x, y, color, count = 24) {
+    const col = color || curPalette.hex;
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spd = 2.5 + Math.random() * 6;
+      bursts.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color: col, size: 2 + Math.random() * 3 });
+    }
+  }
+  window.addEventListener("click", (e) => {
+    if (e.target.closest("button, a, input, textarea")) return;
+    spawnBurst(e.clientX, e.clientY, curPalette.hex, 10);
   });
 
-  // Live Clock
-  function tickClock() {
-    const now = new Date();
-    $("live-clock").textContent = now.toLocaleTimeString([], { hour12: false });
+  function drawFx() {
+    fx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i];
+      b.x += b.vx; b.y += b.vy; b.vy += 0.08; b.life -= 0.025;
+      if (b.life <= 0) { bursts.splice(i, 1); continue; }
+      fx.globalAlpha = b.life;
+      fx.fillStyle = b.color;
+      fx.beginPath();
+      fx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
+      fx.fill();
+    }
+    fx.globalAlpha = 1;
+    requestAnimationFrame(drawFx);
   }
-  tickClock();
-  setInterval(tickClock, 1000);
+  drawFx();
 
-  // Scroll Progress
-  window.addEventListener("scroll", () => {
-    const h = document.documentElement;
-    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
-    $("scroll-progress").style.width = `${pct}%`;
-  });
-
-  // Mobile Menu
-  const hamburger = $("hamburger");
-  const navLinks = $("nav-links");
-  hamburger.addEventListener("click", () => navLinks.classList.toggle("open"));
-  navLinks.querySelectorAll("a").forEach((a) =>
-    a.addEventListener("click", () => navLinks.classList.remove("open"))
-  );
-
-  // Populate Hero & Profile
-  const p = data.profile;
-  document.title = `${p.name} // Creative Portfolio`;
+  // ---------- Populate Profile & Hero ----------
+  document.title = `${p.name} // 3D Interactive World`;
   $("nav-logo").innerHTML = `${p.initials}<span>//</span>`;
-  $("nav-resume").href = p.resumeUrl || "#";
-  $("availability-text").textContent = p.availability.toUpperCase();
+  $("hero-availability").textContent = p.availability.toUpperCase();
   $("hero-greeting").textContent = p.greeting.toUpperCase();
-  $("hero-name").textContent = p.name.toUpperCase();
-  $("hero-name").setAttribute("data-text", p.name.toUpperCase());
+  const nameParts = p.name.trim().split(/\s+/);
+  $("hero-name-top").textContent = (nameParts[0] || "YOUR").toUpperCase();
+  $("hero-name-bottom").textContent = (nameParts.slice(1).join(" ") || "NAME").toUpperCase();
   $("hero-role").textContent = p.role;
   $("hero-tagline").textContent = p.tagline;
-  $("avatar-location").textContent = p.location;
-  $("avatar-status").textContent = p.statusCaption;
-  $("term-whoami").textContent = p.name.toLowerCase().replace(/\s+/g, "_");
 
-  if (p.avatarImage) {
-    $("hero-avatar").innerHTML = `<img src="${p.avatarImage}" alt="${p.name}" />`;
-  } else {
-    $("hero-avatar").textContent = p.initials;
-  }
-
-  $("copy-email-hero").addEventListener("click", () => {
-    navigator.clipboard?.writeText(p.email);
-    showToast(`Copied: ${p.email}`);
-  });
+  setInterval(() => {
+    $("live-clock").textContent = new Date().toLocaleTimeString([], { hour12: false });
+  }, 1000);
+  $("live-clock").textContent = new Date().toLocaleTimeString([], { hour12: false });
 
   function renderSocials(id) {
     $(id).innerHTML = data.socials
-      .map(
-        (s) =>
-          `<a class="social-chip" href="${s.url}" target="${s.url.startsWith("mailto:") ? "_self" : "_blank"}" rel="noopener">${s.label} ↗</a>`
-      )
+      .map((s) => `<a class="social-chip" href="${s.url}" target="${s.url.startsWith("mailto:") ? "_self" : "_blank"}" rel="noopener">${s.label} ↗</a>`)
       .join("");
   }
   renderSocials("hero-socials");
   renderSocials("contact-socials");
 
-  // Kinetic Marquee
-  const marqueeItems = [
-    p.role,
-    ...data.skills.flatMap((g) => g.items.slice(0, 3)),
-  ];
-  const marqueeHtml = marqueeItems
-    .map((item) => `<span>${item}</span><span class="dot">✦</span>`)
-    .join("");
-  $("marquee-track-1").innerHTML = marqueeHtml + marqueeHtml;
+  // ---------- 02. ABOUT: Draggable Foil ID Pass + Word-Scrub Bio ----------
+  $("id-year").textContent = new Date().getFullYear();
+  $("id-name").textContent = p.name.toUpperCase();
+  $("id-role").textContent = p.role.toUpperCase();
+  $("id-loc").textContent = p.location.toUpperCase();
+  if (p.avatarImage) $("hero-avatar").innerHTML = `<img src="${p.avatarImage}" alt="${p.name}" />`;
+  else $("hero-avatar").textContent = p.initials;
 
-  // About Bento
-  $("about-paragraphs").innerHTML = data.about.paragraphs
-    .map((txt) => `<p>${txt}</p>`)
-    .join("");
+  const pass = $("id-pass");
+  let dragging = false, sx = 0, sy = 0, dx = 0, dy = 0;
+  pass.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    sx = e.clientX - dx; sy = e.clientY - dy;
+    pass.setPointerCapture(e.pointerId);
+    pass.style.transition = "none";
+  });
+  pass.addEventListener("pointermove", (e) => {
+    const r = pass.getBoundingClientRect();
+    pass.style.setProperty("--fx", `${((e.clientX - r.left) / r.width) * 100}%`);
+    pass.style.setProperty("--fy", `${((e.clientY - r.top) / r.height) * 100}%`);
+    if (dragging) {
+      dx = e.clientX - sx; dy = e.clientY - sy;
+      pass.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx * 0.06}deg) scale(1.03)`;
+    } else {
+      const rx = -((e.clientY - r.top) / r.height - 0.5) * 20;
+      const ry = ((e.clientX - r.left) / r.width - 0.5) * 20;
+      pass.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    }
+  });
+  pass.addEventListener("pointerup", () => {
+    dragging = false; dx = 0; dy = 0;
+    pass.style.transition = "transform 0.55s cubic-bezier(0.22,1,0.36,1)";
+    pass.style.transform = "";
+  });
+  pass.addEventListener("pointerleave", () => {
+    if (!dragging) {
+      pass.style.transition = "transform 0.4s ease";
+      pass.style.transform = "";
+    }
+  });
 
-  $("quick-facts").innerHTML = data.about.quickFacts
-    .map((f) => `<li><span>${f.label}</span><strong>${f.value}</strong></li>`)
+  // Word-by-word scroll-scrubbed bio
+  $("scrub-bio").innerHTML = data.about.paragraphs
+    .map((para) => `<p>${para.split(" ").map((w) => `<span class="w">${w}</span>`).join(" ")}</p>`)
     .join("");
+  const bioWords = Array.from(document.querySelectorAll("#scrub-bio .w"));
 
-  $("stats-grid").innerHTML = data.about.stats
+  $("flip-facts").innerHTML = data.about.quickFacts
     .map(
-      (s) =>
-        `<div class="stat-tile spotlight"><strong>${s.value}</strong><span>${s.label}</span></div>`
-    )
-    .join("");
-
-  // Skills
-  $("skills-grid").innerHTML = data.skills
-    .map(
-      (g) => `
-      <div class="bento-card skill-card spotlight tilt-card">
-        <div class="card-label mono">MODULE // ${g.category.toUpperCase()}</div>
-        <h3>${g.category}</h3>
-        <div class="tag-list">
-          ${g.items.map((i) => `<span class="tag">${i}</span>`).join("")}
+      (f) => `
+      <div class="flip-card" data-cursor="FLIP">
+        <div class="flip-inner">
+          <div class="flip-f"><span class="mono">${f.label.toUpperCase()}</span><strong>Click to reveal ↻</strong></div>
+          <div class="flip-b">${f.value}</div>
         </div>
       </div>`
     )
     .join("");
+  document.querySelectorAll(".flip-card").forEach((c) => c.addEventListener("click", () => c.classList.toggle("flipped")));
 
-  // Projects + Filters
-  const categories = ["All", ...new Set(data.projects.map((pr) => pr.category))];
-  let activeCategory = "All";
+  $("stats-grid").innerHTML = data.about.stats
+    .map((s) => `<div class="stat-tile"><strong>${s.value}</strong><span>${s.label}</span></div>`)
+    .join("");
 
-  function renderFilters() {
-    $("project-filters").innerHTML = categories
-      .map(
-        (c) =>
-          `<button class="filter-btn ${c === activeCategory ? "active" : ""}" data-cat="${c}">${c}</button>`
-      )
-      .join("");
-    $("project-filters")
-      .querySelectorAll(".filter-btn")
-      .forEach((btn) => {
-        btn.addEventListener("click", () => {
-          activeCategory = btn.dataset.cat;
-          renderFilters();
-          renderProjects();
-        });
-      });
+  // ---------- 03. SKILLS: Dual Velocity Ribbons + Radar Canvas ----------
+  const allSkills = data.skills.flatMap((g) =>
+    g.items.map((name, i) => ({ name, category: g.category, level: 96 - ((i * 6 + g.category.length) % 24) }))
+  );
+  const rib1Items = allSkills.map((s) => `<span>${s.name}</span><span>✦</span>`).join("");
+  $("ribbon-1").innerHTML = rib1Items + rib1Items + rib1Items;
+  const rib2Items = data.skills.map((g) => `<span>${g.category}</span><span>//</span>`).join("");
+  $("ribbon-2").innerHTML = rib2Items + rib2Items + rib2Items + rib2Items;
+
+  const radarCanvas = $("radar-canvas");
+  const rctx = radarCanvas.getContext("2d");
+  const radarGroups = data.skills.slice(0, 6);
+  let activeRadarCat = radarGroups[0]?.category || "";
+
+  function drawRadar(highlightCat) {
+    activeRadarCat = highlightCat;
+    const cw = radarCanvas.width, ch = radarCanvas.height;
+    const cx = cw / 2, cy = ch / 2, R = 82;
+    rctx.clearRect(0, 0, cw, ch);
+    const n = radarGroups.length;
+
+    // Rings
+    for (let ring = 1; ring <= 4; ring++) {
+      rctx.beginPath();
+      for (let i = 0; i <= n; i++) {
+        const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+        const r = (R * ring) / 4;
+        i === 0 ? rctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r) : rctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      }
+      rctx.strokeStyle = "rgba(255,255,255,0.12)";
+      rctx.stroke();
+    }
+
+    // Polygon
+    rctx.beginPath();
+    radarGroups.forEach((g, i) => {
+      const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+      const val = g.category === highlightCat ? 0.96 : 0.72 + ((i * 11) % 18) / 100;
+      const px = cx + Math.cos(a) * R * val;
+      const py = cy + Math.sin(a) * R * val;
+      i === 0 ? rctx.moveTo(px, py) : rctx.lineTo(px, py);
+    });
+    rctx.closePath();
+    rctx.fillStyle = `rgba(${curPalette.rgb}, 0.24)`;
+    rctx.fill();
+    rctx.strokeStyle = curPalette.hex;
+    rctx.lineWidth = 2;
+    rctx.stroke();
+
+    // Labels
+    rctx.font = "600 10px JetBrains Mono, monospace";
+    rctx.textAlign = "center";
+    radarGroups.forEach((g, i) => {
+      const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+      const lx = cx + Math.cos(a) * (R + 24);
+      const ly = cy + Math.sin(a) * (R + 18);
+      rctx.fillStyle = g.category === highlightCat ? curPalette.hex : "rgba(255,255,255,0.65)";
+      rctx.fillText(g.category.split(" ")[0].toUpperCase(), lx, ly);
+    });
   }
 
-  function renderProjects() {
-    const list =
-      activeCategory === "All"
-        ? data.projects
-        : data.projects.filter((pr) => pr.category === activeCategory);
+  $("node-matrix").innerHTML = allSkills
+    .map((s, i) => `<button class="skill-node" data-si="${i}" data-cursor="VIEW">${s.name}</button>`)
+    .join("");
 
-    $("projects-grid").innerHTML = list
-      .map((pr) => {
-        const idx = data.projects.indexOf(pr);
+  function selectSkill(i) {
+    const s = allSkills[i];
+    document.querySelectorAll(".skill-node").forEach((n, idx) => n.classList.toggle("active", idx === i));
+    $("insp-name").textContent = s.name;
+    $("insp-cat").textContent = s.category.toUpperCase();
+    $("insp-pct").textContent = `${s.level}%`;
+    $("insp-bar").style.width = `${s.level}%`;
+    drawRadar(s.category);
+  }
+  document.querySelectorAll(".skill-node").forEach((btn) => {
+    const idx = Number(btn.dataset.si);
+    btn.addEventListener("mouseenter", () => selectSkill(idx));
+    btn.addEventListener("click", () => selectSkill(idx));
+  });
+  if (allSkills.length) selectSkill(0);
+
+  // ---------- 04. PROJECTS: Pinned Horizontal Scroll Cinema ----------
+  const cats = ["All", ...new Set(data.projects.map((pr) => pr.category))];
+  let activeCat = "All";
+
+  function renderProjectFilters() {
+    $("project-filters").innerHTML = cats
+      .map((c) => `<button class="pill-btn mono ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}</button>`)
+      .join("");
+    $("project-filters").querySelectorAll(".pill-btn").forEach((b) =>
+      b.addEventListener("click", () => {
+        activeCat = b.dataset.cat;
+        renderProjectFilters();
+        renderHorizontalProjects();
+      })
+    );
+  }
+
+  function renderHorizontalProjects() {
+    const list = activeCat === "All" ? data.projects : data.projects.filter((pr) => pr.category === activeCat);
+    $("hscroll-rail").innerHTML = list
+      .map((pr, idx) => {
+        const realIdx = data.projects.indexOf(pr);
         return `
-        <article class="project-card spotlight tilt-card">
-          <div class="project-banner" style="background: ${pr.gradient}">${pr.title}</div>
-          <div class="project-body">
-            <span class="mono accent" style="font-size:0.74rem">${pr.category.toUpperCase()}</span>
+        <article class="cinema-card glass" data-cursor="OPEN">
+          <div class="cinema-banner" style="background:${pr.gradient}">
+            <span class="cinema-num">0${idx + 1}</span>
+            <span class="mono" style="font-size:0.7rem;color:rgba(255,255,255,0.85)">${pr.category.toUpperCase()}</span>
             <h3>${pr.title}</h3>
+          </div>
+          <div class="cinema-body">
             <p>${pr.shortDescription}</p>
-            <div class="tag-list">${pr.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
-            <div class="project-foot">
-              <div class="project-links">
+            <div class="tag-row">${pr.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div>
+            <div class="cinema-foot">
+              <div class="cinema-links">
                 <a href="${pr.liveUrl || "#"}" target="_blank" rel="noopener">Live ↗</a>
                 <a href="${pr.repoUrl || "#"}" target="_blank" rel="noopener">Code</a>
               </div>
-              <button class="filter-btn" data-open-drawer="${idx}">Case Study →</button>
+              <button class="pill-btn mono" data-open="${realIdx}">Case Study →</button>
             </div>
           </div>
         </article>`;
       })
       .join("");
 
-    $("projects-grid")
-      .querySelectorAll("[data-open-drawer]")
-      .forEach((btn) => {
-        btn.addEventListener("click", () => openDrawer(Number(btn.dataset.openDrawer)));
-      });
-
-    bindInteractiveEffects();
+    $("hscroll-rail").querySelectorAll("[data-open]").forEach((b) =>
+      b.addEventListener("click", () => openDrawer(Number(b.dataset.open)))
+    );
+    $("hscroll-counter").textContent = `01 / 0${list.length}`;
+    bindCursorHover();
   }
-
-  renderFilters();
-  renderProjects();
+  renderProjectFilters();
+  renderHorizontalProjects();
 
   // Case Study Drawer
   const drawer = $("project-drawer");
@@ -203,14 +341,14 @@
     if (!pr) return;
     $("drawer-banner").style.background = pr.gradient;
     $("drawer-banner").textContent = pr.title;
-    $("drawer-category").textContent = `// ${pr.category.toUpperCase()}`;
+    $("drawer-cat").textContent = `// ${pr.category.toUpperCase()}`;
     $("drawer-title").textContent = pr.title;
-    $("drawer-description").textContent = pr.shortDescription;
+    $("drawer-desc").textContent = pr.shortDescription;
     $("drawer-highlights").innerHTML = pr.highlights.map((h) => `<li>${h}</li>`).join("");
     $("drawer-tags").innerHTML = pr.tags.map((t) => `<span class="tag">${t}</span>`).join("");
     $("drawer-links").innerHTML = `
       <a class="btn-primary" href="${pr.liveUrl || "#"}" target="_blank" rel="noopener">Live Demo ↗</a>
-      <a class="btn-ghost" href="${pr.repoUrl || "#"}" target="_blank" rel="noopener">Source Code</a>
+      <a class="btn-glass" href="${pr.repoUrl || "#"}" target="_blank" rel="noopener">Source Code</a>
     `;
     drawer.classList.add("open");
     drawer.setAttribute("aria-hidden", "false");
@@ -220,243 +358,444 @@
     drawer.setAttribute("aria-hidden", "true");
   }
   $("drawer-close").addEventListener("click", closeDrawer);
-  drawer.addEventListener("click", (e) => {
-    if (e.target === drawer) closeDrawer();
-  });
+  drawer.addEventListener("click", (e) => { if (e.target === drawer) closeDrawer(); });
 
-  // Timeline
-  function renderTimeline(items, id) {
-    $(id).innerHTML = items
+  // ---------- 05. JOURNEY: SVG Spine + Accordion ----------
+  let activeTab = "experience";
+  function renderJourney() {
+    const list = data[activeTab] || [];
+    $("journey-list").innerHTML = list
       .map(
-        (it) => `
-        <div class="timeline-item spotlight">
-          <span class="mono accent" style="font-size:0.75rem">${it.period}</span>
-          <h4>${it.role}</h4>
-          <div class="muted" style="font-size:0.88rem;margin-bottom:0.5rem">${it.organization}</div>
-          <p class="muted" style="font-size:0.9rem">${it.description}</p>
-          ${it.bullets ? `<ul>${it.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>` : ""}
+        (it, i) => `
+        <div class="glass t-card ${i === 0 ? "open" : ""}" data-cursor="TOGGLE">
+          <div class="t-head">
+            <div>
+              <span class="mono accent" style="font-size:0.74rem">${it.period}</span>
+              <h3>${it.role}</h3>
+              <span class="muted" style="font-size:0.86rem">${it.organization}</span>
+            </div>
+            <span class="mono accent toggle-sym">${i === 0 ? "−" : "+"}</span>
+          </div>
+          <div class="t-extra">
+            <p>${it.description}</p>
+            ${it.bullets ? `<ul>${it.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>` : ""}
+          </div>
         </div>`
       )
       .join("");
+    $("journey-list").querySelectorAll(".t-card").forEach((card) =>
+      card.addEventListener("click", () => {
+        const open = card.classList.toggle("open");
+        card.querySelector(".toggle-sym").textContent = open ? "−" : "+";
+      })
+    );
   }
-  renderTimeline(data.experience, "experience-timeline");
-  renderTimeline(data.education, "education-timeline");
+  document.querySelectorAll(".tab-btn").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((x) => x.classList.remove("active"));
+      btn.classList.add("active");
+      activeTab = btn.dataset.tab;
+      renderJourney();
+    })
+  );
+  renderJourney();
 
-  // Certs, Testimonials, Writing
-  $("certs-grid").innerHTML = data.certifications
-    .map(
-      (c) => `
-      <div class="bento-card spotlight tilt-card">
-        <span class="mono accent" style="font-size:0.74rem">${c.date}</span>
-        <h3 style="margin:0.35rem 0">${c.title}</h3>
-        <p class="muted" style="font-size:0.88rem">${c.issuer}</p>
-      </div>`
-    )
+  // SVG Spine setup
+  const spinePath = $("spine-progress");
+  const spineLen = spinePath.getTotalLength ? spinePath.getTotalLength() : 600;
+  spinePath.style.strokeDasharray = `${spineLen}`;
+  spinePath.style.strokeDashoffset = `${spineLen}`;
+
+  // ---------- 06. SIGNALS: 3D Fling Testimonial Stack ----------
+  let qIdx = 0;
+  function renderStack() {
+    const tList = data.testimonials;
+    $("testimonial-stack").innerHTML = tList
+      .map((t, i) => {
+        const off = (i - qIdx + tList.length) % tList.length;
+        const rot = off === 0 ? 0 : off * 4;
+        const tx = off * 14;
+        const ty = off * 10;
+        const sc = 1 - off * 0.05;
+        return `
+        <div class="glass stack-card" style="z-index:${tList.length - off}; transform: translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${sc}); opacity:${off > 2 ? 0 : 1 - off * 0.18}">
+          <p>"${t.quote}"</p>
+          <div>
+            <strong>${t.author}</strong>
+            <div class="muted" style="font-size:0.82rem">${t.role}</div>
+          </div>
+        </div>`;
+      })
+      .join("");
+    $("deck-count").textContent = `${qIdx + 1} / ${tList.length}`;
+  }
+  renderStack();
+  function nextQuote() { qIdx = (qIdx + 1) % data.testimonials.length; renderStack(); }
+  function prevQuote() { qIdx = (qIdx - 1 + data.testimonials.length) % data.testimonials.length; renderStack(); }
+  $("testimonial-stack").addEventListener("click", nextQuote);
+  $("deck-next").addEventListener("click", nextQuote);
+  $("deck-prev").addEventListener("click", prevQuote);
+
+  $("certs-list").innerHTML = data.certifications
+    .map((c) => `<div class="glass mini-card"><span class="mono accent" style="font-size:0.7rem">${c.date}</span><h4>${c.title}</h4><p>${c.issuer}</p></div>`)
+    .join("");
+  $("writing-list").innerHTML = data.writing
+    .map((w) => `<a class="glass mini-card" href="${w.url}"><span class="mono accent" style="font-size:0.7rem">${w.date} · ${w.readTime}</span><h4>${w.title} ↗</h4><p>${w.summary}</p></a>`)
     .join("");
 
-  $("testimonials-grid").innerHTML = data.testimonials
-    .map(
-      (t) => `
-      <div class="bento-card spotlight">
-        <p class="quote-text">"${t.quote}"</p>
-        <strong>${t.author}</strong>
-        <div class="muted" style="font-size:0.84rem">${t.role}</div>
-      </div>`
-    )
-    .join("");
-
-  $("writing-grid").innerHTML = data.writing
-    .map(
-      (w) => `
-      <a class="bento-card spotlight tilt-card" href="${w.url}" target="${w.url === "#" ? "_self" : "_blank"}" rel="noopener">
-        <span class="mono accent" style="font-size:0.74rem">${w.date} · ${w.readTime}</span>
-        <h3 style="margin:0.45rem 0">${w.title}</h3>
-        <p class="muted" style="font-size:0.9rem">${w.summary}</p>
-      </a>`
-    )
-    .join("");
-
-  // Contact
+  // ---------- 07. CONTACT ----------
   $("contact-subtitle").textContent = data.contact.subtitle;
-  $("contact-details").innerHTML = `
-    <div class="contact-item"><span class="mono">EMAIL</span><strong><a href="mailto:${p.email}">${p.email}</a></strong></div>
-    <div class="contact-item"><span class="mono">PHONE</span><strong>${p.phone}</strong></div>
-    <div class="contact-item"><span class="mono">LOCATION</span><strong>${p.location}</strong></div>
-  `;
-
+  $("cta-email").textContent = p.email;
+  $("contact-meta").innerHTML = `<div>PHONE // ${p.phone}</div><div>LOCATION // ${p.location}</div>`;
+  $("copy-email-burst").addEventListener("click", (e) => {
+    navigator.clipboard?.writeText(p.email);
+    const r = e.currentTarget.getBoundingClientRect();
+    spawnBurst(r.left + r.width / 2, r.top + r.height / 2, curPalette.hex, 36);
+    showToast(`COPIED: ${p.email}`);
+  });
   $("contact-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    $("form-status").textContent = ">> Message queued (demo mode — connect Formspree/EmailJS later).";
+    $("form-status").textContent = ">> Signal launched! (demo mode — connect Formspree/EmailJS later).";
+    const r = e.target.getBoundingClientRect();
+    spawnBurst(r.left + r.width / 2, r.top + r.height / 2, curPalette.hex2, 36);
     e.target.reset();
-    showToast("Message transmitted!");
+    showToast("Message Launched!");
   });
+  $("footer-copy").textContent = `© ${new Date().getFullYear()} ${p.name.toUpperCase()} // WORLD V3`;
 
-  $("footer-copy").textContent = `© ${new Date().getFullYear()} ${p.name.toUpperCase()} // ALL RIGHTS RESERVED`;
-
-  // Command Palette (Ctrl+K)
-  const commands = [
-    { label: "Jump → About", run: () => location.hash = "#about" },
-    { label: "Jump → Stack / Skills", run: () => location.hash = "#skills" },
-    { label: "Jump → Projects / Work", run: () => location.hash = "#projects" },
-    { label: "Jump → Experience & Education", run: () => location.hash = "#experience" },
-    { label: "Jump → Awards & Certifications", run: () => location.hash = "#certifications" },
-    { label: "Jump → Contact", run: () => location.hash = "#contact" },
-    { label: "Action → Copy Email Address", run: () => { navigator.clipboard?.writeText(p.email); showToast(`Copied: ${p.email}`); } },
-    { label: "Vibe → Acid Lime", run: () => setAccent("acid") },
-    { label: "Vibe → Cyber Cyan", run: () => setAccent("cyber") },
-    { label: "Vibe → Hyper Magenta", run: () => setAccent("hyper") },
-    { label: "Vibe → Solar Amber", run: () => setAccent("solar") },
-  ];
-
-  const cmdPalette = $("cmd-palette");
+  // ---------- Command Shell (Ctrl+K) ----------
+  const cmdModal = $("cmd-modal");
+  const cmdLog = $("cmd-log");
   const cmdInput = $("cmd-input");
-  const cmdList = $("cmd-list");
+
+  function logCmd(txt, cls = "") {
+    const d = document.createElement("div");
+    d.className = cls; d.textContent = txt;
+    cmdLog.appendChild(d); cmdLog.scrollTop = cmdLog.scrollHeight;
+  }
+  logCmd(`Shell ready. Type "help" to navigate the world.`, "accent");
+
+  const shellCmds = {
+    help: () => "about | skills | projects | journey | signals | contact | email | clear",
+    about: () => { location.hash = "#about"; closeCmd(); return "→ Identity Lab"; },
+    skills: () => { location.hash = "#skills"; closeCmd(); return "→ Arsenal & Radar"; },
+    projects: () => { location.hash = "#projects"; closeCmd(); return "→ Horizontal Showcase"; },
+    journey: () => { location.hash = "#journey"; closeCmd(); return "→ Timeline"; },
+    signals: () => { location.hash = "#signals"; closeCmd(); return "→ Signals Deck"; },
+    contact: () => { location.hash = "#contact"; closeCmd(); return "→ Contact Portal"; },
+    email: () => { navigator.clipboard?.writeText(p.email); showToast(`Copied ${p.email}`); return `Copied ${p.email}`; },
+    clear: () => { cmdLog.innerHTML = ""; return null; },
+  };
 
   function openCmd() {
-    cmdPalette.classList.add("open");
-    cmdPalette.setAttribute("aria-hidden", "false");
-    cmdInput.value = "";
-    renderCmds("");
-    cmdInput.focus();
+    cmdModal.classList.add("open");
+    cmdModal.setAttribute("aria-hidden", "false");
+    setTimeout(() => cmdInput.focus(), 40);
   }
   function closeCmd() {
-    cmdPalette.classList.remove("open");
-    cmdPalette.setAttribute("aria-hidden", "true");
+    cmdModal.classList.remove("open");
+    cmdModal.setAttribute("aria-hidden", "true");
   }
-  function renderCmds(q) {
-    const filtered = commands.filter((c) => c.label.toLowerCase().includes(q.toLowerCase()));
-    cmdList.innerHTML = filtered
-      .map((c, i) => `<li data-cmd-idx="${i}"><span>${c.label}</span><span class="mono muted">↵</span></li>`)
-      .join("");
-    cmdList.querySelectorAll("li").forEach((li) => {
-      li.addEventListener("click", () => {
-        filtered[Number(li.dataset.cmdIdx)].run();
-        closeCmd();
-      });
-    });
+  function runCmd(raw) {
+    const c = raw.trim().toLowerCase();
+    if (!c) return;
+    logCmd(`> ${c}`, "accent");
+    const out = shellCmds[c] ? shellCmds[c]() : `Unknown command "${c}". Try "help".`;
+    if (out) logCmd(out, "muted");
   }
-
-  $("cmd-trigger").addEventListener("click", openCmd);
-  cmdPalette.addEventListener("click", (e) => { if (e.target === cmdPalette) closeCmd(); });
-  cmdInput.addEventListener("input", () => renderCmds(cmdInput.value));
+  $("cmd-open").addEventListener("click", openCmd);
+  $("open-shell-hero").addEventListener("click", openCmd);
+  $("cmd-close").addEventListener("click", closeCmd);
+  cmdModal.addEventListener("click", (e) => { if (e.target === cmdModal) closeCmd(); });
+  $("cmd-form").addEventListener("submit", (e) => { e.preventDefault(); runCmd(cmdInput.value); cmdInput.value = ""; });
+  document.querySelectorAll("[data-cmd]").forEach((b) => b.addEventListener("click", () => runCmd(b.dataset.cmd)));
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
-      cmdPalette.classList.contains("open") ? closeCmd() : openCmd();
+      cmdModal.classList.contains("open") ? closeCmd() : openCmd();
     }
-    if (e.key === "Escape") {
-      closeCmd();
-      closeDrawer();
-    }
+    if (e.key === "Escape") { closeCmd(); closeDrawer(); }
   });
 
-  // Custom Cursor
-  const dot = $("cursor-dot");
-  const ring = $("cursor-ring");
-  let mx = 0, my = 0, rx = 0, ry = 0;
+  // ---------- Contextual Cursor & Magnetic Buttons ----------
+  const cursor = $("cursor");
+  const cursorLabel = $("cursor-label");
+  let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+  let cx = mx, cy = my;
+  window.addEventListener("mousemove", (e) => { mx = e.clientX; my = e.clientY; });
 
-  window.addEventListener("mousemove", (e) => {
-    mx = e.clientX;
-    my = e.clientY;
-    dot.style.left = `${mx}px`;
-    dot.style.top = `${my}px`;
+  function bindCursorHover() {
+    document.querySelectorAll("[data-cursor], a, button").forEach((el) => {
+      el.onmouseenter = () => {
+        cursor.classList.add("active");
+        cursorLabel.textContent = el.dataset.cursor || "OPEN";
+      };
+      el.onmouseleave = () => cursor.classList.remove("active");
+    });
+  }
+  bindCursorHover();
+
+  document.querySelectorAll(".btn-magnetic").forEach((btn) => {
+    btn.addEventListener("mousemove", (e) => {
+      const r = btn.getBoundingClientRect();
+      const x = (e.clientX - r.left - r.width / 2) * 0.25;
+      const y = (e.clientY - r.top - r.height / 2) * 0.25;
+      btn.style.transform = `translate(${x}px, ${y}px)`;
+    });
+    btn.addEventListener("mouseleave", () => (btn.style.transform = ""));
   });
 
-  function animateCursor() {
-    rx += (mx - rx) * 0.14;
-    ry += (my - ry) * 0.14;
-    ring.style.left = `${rx}px`;
-    ring.style.top = `${ry}px`;
-    requestAnimationFrame(animateCursor);
-  }
-  animateCursor();
+  // ---------- Master Scroll Choreography Loop ----------
+  let lastY = window.scrollY;
+  let velocity = 0;
+  let ribOffset = 0;
+  let scrollNorm = 0;
 
-  // Spotlight & 3D Tilt
-  function bindInteractiveEffects() {
-    document.querySelectorAll(".spotlight").forEach((el) => {
-      el.onmousemove = (e) => {
-        const rect = el.getBoundingClientRect();
-        el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-        el.style.setProperty("--my", `${e.clientY - rect.top}px`);
-      };
+  const railItems = document.querySelectorAll(".rail-item");
+  const sections = document.querySelectorAll("[data-idx]");
+
+  function updateScrollEffects() {
+    const sy = window.scrollY;
+    velocity = (sy - lastY) * 0.15 + velocity * 0.85;
+    lastY = sy;
+
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight || 1;
+    scrollNorm = Math.min(1, Math.max(0, sy / maxScroll));
+
+    // Active section telemetry
+    let activeIdx = "01";
+    sections.forEach((sec) => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 0.45 && rect.bottom >= window.innerHeight * 0.2) {
+        activeIdx = sec.dataset.idx;
+      }
     });
+    $("hud-telemetry").textContent = `${String(Math.round(scrollNorm * 100)).padStart(2, "0")}% · ${activeIdx}`;
+    railItems.forEach((ri, i) => ri.classList.toggle("active", `0${i + 1}` === activeIdx));
 
-    document.querySelectorAll(".tilt-card").forEach((card) => {
-      card.onmousemove = (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `perspective(900px) rotateX(${-y * 7}deg) rotateY(${x * 7}deg) translateY(-3px)`;
-      };
-      card.onmouseleave = () => {
-        card.style.transform = "";
-      };
-    });
+    // 01 HERO Blast-Door Scroll Zoom
+    const hero = $("hero");
+    const hRect = hero.getBoundingClientRect();
+    const hProg = Math.min(1, Math.max(0, -hRect.top / (hero.offsetHeight - window.innerHeight || 1)));
+    const doorTop = document.querySelector(".door-top");
+    const doorBot = document.querySelector(".door-bottom");
+    if (window.innerWidth > 960) {
+      doorTop.style.transform = `translateX(${-hProg * 28}vw) scale(${1 + hProg * 0.25})`;
+      doorBot.style.transform = `translateX(${hProg * 28}vw) scale(${1 + hProg * 0.25})`;
+      doorTop.style.opacity = `${1 - hProg * 1.1}`;
+      doorBot.style.opacity = `${1 - hProg * 1.1}`;
+    } else {
+      doorTop.style.transform = ""; doorBot.style.transform = "";
+      doorTop.style.opacity = "1"; doorBot.style.opacity = "1";
+    }
 
-    document.querySelectorAll("a, button").forEach((el) => {
-      el.onmouseenter = () => ring.classList.add("active");
-      el.onmouseleave = () => ring.classList.remove("active");
-    });
+    // 02 ABOUT Word-Scrub Highlight
+    const aboutRect = $("about").getBoundingClientRect();
+    const aProg = Math.min(1, Math.max(0, (window.innerHeight * 0.78 - aboutRect.top) / (aboutRect.height * 0.75)));
+    const litCount = Math.floor(aProg * bioWords.length);
+    bioWords.forEach((w, i) => w.classList.toggle("lit", i <= litCount));
+
+    // 03 SKILLS Dual Velocity Marquees
+    ribOffset += 0.65 + velocity * 0.38;
+    const r1 = $("ribbon-1");
+    const r2 = $("ribbon-2");
+    const wrap1 = r1.scrollWidth / 3 || 1000;
+    const wrap2 = r2.scrollWidth / 4 || 1000;
+    r1.style.transform = `translateX(${-((ribOffset % wrap1) + wrap1) % wrap1}px)`;
+    r2.style.transform = `translateX(${-wrap2 + (((ribOffset * 0.85) % wrap2) + wrap2) % wrap2}px)`;
+
+    // 04 PROJECTS Pinned Horizontal Scroll
+    if (window.innerWidth > 960) {
+      const hs = $("projects");
+      const hsRect = hs.getBoundingClientRect();
+      const total = hs.offsetHeight - window.innerHeight || 1;
+      const pProg = Math.min(1, Math.max(0, -hsRect.top / total));
+      const rail = $("hscroll-rail");
+      const maxShift = Math.max(0, rail.scrollWidth - window.innerWidth + window.innerWidth * 0.1);
+      rail.style.transform = `translateX(${-pProg * maxShift}px)`;
+      $("hscroll-fill").style.width = `${pProg * 100}%`;
+      const cardsCount = rail.children.length || 1;
+      const curCard = Math.min(cardsCount, Math.floor(pProg * cardsCount) + 1);
+      $("hscroll-counter").textContent = `0${curCard} / 0${cardsCount}`;
+    }
+
+    // 05 JOURNEY Scroll-Drawn SVG Spine
+    const sp = $("spine-wrap").getBoundingClientRect();
+    const sProg = Math.min(1, Math.max(0, (window.innerHeight * 0.72 - sp.top) / (sp.height || 1)));
+    spinePath.style.strokeDashoffset = `${spineLen * (1 - sProg)}`;
+
+    // Smooth cursor follow
+    cx += (mx - cx) * 0.16;
+    cy += (my - cy) * 0.16;
+    cursor.style.left = `${cx}px`;
+    cursor.style.top = `${cy}px`;
+
+    requestAnimationFrame(updateScrollEffects);
   }
-  bindInteractiveEffects();
+  updateScrollEffects();
 
-  // Interactive Constellation Background Canvas
-  const canvas = $("bg-canvas");
-  const ctx = canvas.getContext("2d");
-  let w, h, particles;
+  // ---------- 3D WebGL GLSL Aurora Shader + Terrain Wave + Warp Stars ----------
+  if (typeof THREE !== "undefined") {
+    const canvas = $("bg-gl");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-  function resize() {
-    w = canvas.width = window.innerWidth;
-    h = canvas.height = window.innerHeight;
-    const count = Math.min(75, Math.floor((w * h) / 18000));
-    particles = Array.from({ length: count }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: (Math.random() - 0.5) * 0.45,
-    }));
-  }
-  resize();
-  window.addEventListener("resize", resize);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 1.4, 7.5);
 
-  function drawBg() {
-    ctx.clearRect(0, 0, w, h);
-    const accentRgb = getComputedStyle(document.documentElement).getPropertyValue("--accent-rgb").trim() || "200, 255, 0";
-
-    for (let i = 0; i < particles.length; i++) {
-      const a = particles[i];
-      a.x += a.vx;
-      a.y += a.vy;
-      if (a.x < 0 || a.x > w) a.vx *= -1;
-      if (a.y < 0 || a.y > h) a.vy *= -1;
-
-      ctx.beginPath();
-      ctx.arc(a.x, a.y, 1.8, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${accentRgb}, 0.55)`;
-      ctx.fill();
-
-      for (let j = i + 1; j < particles.length; j++) {
-        const b = particles[j];
-        const dist = Math.hypot(a.x - b.x, a.y - b.y);
-        if (dist < 130) {
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle = `rgba(${accentRgb}, ${(1 - dist / 130) * 0.16})`;
-          ctx.stroke();
+    // 1. Custom GLSL Liquid Mesh Gradient Backdrop
+    const bgUniforms = {
+      uTime: { value: 0 },
+      uScroll: { value: 0 },
+      uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+      uRes: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+      uColA: { value: new THREE.Color(...curPalette.gA) },
+      uColB: { value: new THREE.Color(...curPalette.gB) },
+    };
+    const bgGeo = new THREE.PlaneGeometry(120, 80);
+    const bgMat = new THREE.ShaderMaterial({
+      uniforms: bgUniforms,
+      depthWrite: false,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         }
-      }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uScroll;
+        uniform vec2 uMouse;
+        uniform vec3 uColA;
+        uniform vec3 uColB;
+        varying vec2 vUv;
 
-      const md = Math.hypot(a.x - mx, a.y - my);
-      if (md < 160) {
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(mx, my);
-        ctx.strokeStyle = `rgba(${accentRgb}, ${(1 - md / 160) * 0.3})`;
-        ctx.stroke();
-      }
+        void main() {
+          vec2 uv = vUv;
+          float t = uTime * 0.28 + uScroll * 4.2;
+          vec2 p = uv * 2.4 - 1.2;
+          p.x += (uMouse.x - 0.5) * 0.55;
+          p.y += (uMouse.y - 0.5) * 0.4;
+
+          float wave1 = sin(p.x * 2.6 + t) * cos(p.y * 2.2 - t * 0.8);
+          float wave2 = sin(length(p) * 3.8 - t * 1.15);
+          float blend = smoothstep(-1.0, 1.0, wave1 * 0.6 + wave2 * 0.5);
+
+          vec3 cDark = vec3(0.018, 0.018, 0.04);
+          vec3 cA = mix(uColA, uColB, sin(uScroll * 3.14159) * 0.5 + 0.5);
+          vec3 cB = mix(uColB, uColA, cos(uScroll * 5.0) * 0.5 + 0.5);
+
+          vec3 col = mix(cDark, cA, blend * 0.65);
+          float glow = pow(max(0.0, 1.0 - length(uv - vec2(uMouse.x, 1.0 - uMouse.y)) * 1.6), 2.5);
+          col += cB * glow * 0.26;
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    const bgPlane = new THREE.Mesh(bgGeo, bgMat);
+    bgPlane.position.set(0, 0, -14);
+    scene.add(bgPlane);
+
+    // 2. Undulating Cyberpunk Wireframe Terrain Horizon
+    const terrGeo = new THREE.PlaneGeometry(36, 28, 48, 36);
+    terrGeo.rotateX(-Math.PI / 2);
+    const terrMat = new THREE.MeshBasicMaterial({
+      color: curPalette.tHex,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.2,
+    });
+    const terrain = new THREE.Mesh(terrGeo, terrMat);
+    terrain.position.set(0, -2.8, -4);
+    scene.add(terrain);
+    const basePos = terrGeo.attributes.position.array.slice();
+
+    // 3. Velocity-Reactive Depth Starfield
+    const starCount = 1200;
+    const starArr = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starArr[i * 3] = (Math.random() - 0.5) * 30;
+      starArr[i * 3 + 1] = (Math.random() - 0.5) * 18;
+      starArr[i * 3 + 2] = (Math.random() - 0.5) * 26;
     }
-    requestAnimationFrame(drawBg);
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starArr, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.045, transparent: true, opacity: 0.65 });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+
+    // 4. Floating Geometric Shards
+    const shards = [];
+    const shardGeo = new THREE.OctahedronGeometry(0.45, 0);
+    for (let i = 0; i < 8; i++) {
+      const m = new THREE.Mesh(
+        shardGeo,
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? curPalette.tHex : curPalette.sHex, wireframe: true, transparent: true, opacity: 0.4 })
+      );
+      m.position.set((Math.random() - 0.5) * 14, (Math.random() - 0.3) * 7, -1 - Math.random() * 6);
+      scene.add(m);
+      shards.push({ m, even: i % 2 === 0, speed: 0.3 + Math.random() * 0.5, phase: Math.random() * 6 });
+    }
+
+    glUpdatePalette = (pal) => {
+      bgUniforms.uColA.value.setRGB(...pal.gA);
+      bgUniforms.uColB.value.setRGB(...pal.gB);
+      terrMat.color.setHex(pal.tHex);
+      shards.forEach((s) => s.m.material.color.setHex(s.even ? pal.tHex : pal.sHex));
+    };
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      bgUniforms.uRes.value.set(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function renderGL() {
+      requestAnimationFrame(renderGL);
+      const t = clock.getElapsedTime();
+
+      bgUniforms.uTime.value = t;
+      bgUniforms.uScroll.value = scrollNorm;
+      bgUniforms.uMouse.value.set(mx / window.innerWidth, my / window.innerHeight);
+
+      // Animate terrain wave
+      const pos = terrGeo.attributes.position.array;
+      for (let i = 0; i < pos.length; i += 3) {
+        const bx = basePos[i];
+        const bz = basePos[i + 2];
+        pos[i + 1] = Math.sin(bx * 0.42 + t * 1.1) * 0.45 + Math.cos(bz * 0.38 - t * 0.9 - scrollNorm * 6) * 0.45;
+      }
+      terrGeo.attributes.position.needsUpdate = true;
+
+      // Warp stars with scroll velocity
+      stars.rotation.y = t * 0.02 + scrollNorm * 0.6;
+      stars.position.z = (scrollNorm * 10 + Math.abs(velocity) * 0.15) % 8;
+
+      shards.forEach((s) => {
+        s.m.rotation.x = t * s.speed + s.phase;
+        s.m.rotation.y = t * s.speed * 1.3;
+        s.m.position.y += Math.sin(t + s.phase) * 0.004;
+      });
+
+      // Camera mouse sway + gentle scroll dive
+      const nx = (mx / window.innerWidth - 0.5) * 2;
+      const ny = (my / window.innerHeight - 0.5) * 2;
+      camera.position.x += (nx * 0.85 - camera.position.x) * 0.04;
+      camera.position.y += (1.3 - ny * 0.45 - camera.position.y) * 0.04;
+      camera.lookAt(0, -0.3, -4);
+
+      renderer.render(scene, camera);
+    }
+    renderGL();
   }
-  drawBg();
+
+  // Restore saved palette on load
+  const savedPal = localStorage.getItem("portfolio-palette") || "aura";
+  applyPalette(savedPal);
 })();
