@@ -203,9 +203,12 @@ main { position: relative; z-index: 10; }
 .social-bar { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.4rem; justify-content: center; }
 #contact-socials { justify-content: flex-start; }
 .social-chip {
+  display: inline-flex; align-items: center; justify-content: center;
   font-family: "JetBrains Mono", monospace; font-size: 0.74rem;
-  padding: 0.38rem 0.8rem; border-radius: 999px;
+  padding: 0.45rem 0.9rem; border-radius: 999px;
   border: 1px solid var(--border); background: rgba(10,12,24,0.5); backdrop-filter: blur(8px);
+  cursor: pointer; text-decoration: none; position: relative; z-index: 2;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 .social-chip:hover { border-color: var(--accent); color: var(--accent); }
 
