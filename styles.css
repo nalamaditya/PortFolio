@@ -12,17 +12,17 @@
 }
 
 [data-palette="noir"] {
-  --accent: #f5c563;
-  --accent-rgb: 245, 197, 99;
-  --accent-2: #e2e8f0;
-  --accent-ink: #0a0a0c;
+  --accent: #34d399;
+  --accent-rgb: 52, 211, 153;
+  --accent-2: #22d3ee;
+  --accent-ink: #04120d;
 }
 
 [data-palette="crimson"] {
-  --accent: #ff4778;
-  --accent-rgb: 255, 71, 120;
-  --accent-2: #ff9a62;
-  --accent-ink: #0b0508;
+  --accent: #f472b6;
+  --accent-rgb: 244, 114, 182;
+  --accent-2: #fb923c;
+  --accent-ink: #0d050a;
 }
 
 [data-palette="abyss"] {
