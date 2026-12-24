@@ -655,3 +655,120 @@ main { position: relative; z-index: 10; }
   0%, 50% { opacity: 1; }
   51%, 100% { opacity: 0; }
 }
+
+
+/* ===================================================
+   RESPONSIVE POLISH — TABLET & MOBILE
+   =================================================== */
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+@media (max-width: 960px) {
+  .container {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+  .section {
+    padding-top: 4.5rem;
+    padding-bottom: 4.5rem;
+  }
+  .head-split {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .hscroll-hud {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .palette-dock {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    padding: 0.4rem 0.7rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .hud {
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    padding: 0.55rem 0.9rem;
+  }
+  .hud-telemetry, #hud-telemetry {
+    font-size: 0.68rem;
+  }
+  .hero-content {
+    padding: 0 1rem;
+  }
+  .hero-name, .hero-title {
+    font-size: clamp(2.4rem, 12vw, 3.8rem) !important;
+    line-height: 1.02;
+  }
+  .hero-role {
+    font-size: 0.95rem !important;
+  }
+  .hero-tagline {
+    font-size: 0.92rem !important;
+    max-width: 100%;
+  }
+  .hero-actions, .hero-ctas {
+    flex-direction: column;
+    width: 100%;
+    gap: 0.65rem;
+  }
+  .hero-actions .btn,
+  .hero-ctas .btn,
+  .hero-actions a,
+  .hero-ctas a {
+    width: 100%;
+    justify-content: center;
+  }
+  .socials-row, #hero-socials {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .stats-strip {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+  .facts-grid, .flip-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .spine-wrap {
+    padding-left: 2.1rem;
+  }
+  .spine-svg {
+    left: 4px;
+  }
+  .t-card {
+    padding: 1.1rem 1.15rem;
+  }
+  .t-card::before {
+    left: calc(4px - 2.1rem);
+  }
+  .project-card,
+  .cert-card {
+    flex: 0 0 82vw !important;
+    min-width: 82vw !important;
+    max-width: 86vw !important;
+  }
+  .card-stack {
+    min-height: 220px;
+  }
+  .stack-card {
+    padding: 1.25rem;
+  }
+  #contact-form input,
+  #contact-form textarea,
+  #cmd-input {
+    font-size: 16px;
+  }
+  .copy-mail {
+    padding: 0.85rem 1rem;
+    word-break: break-all;
+  }
+}
