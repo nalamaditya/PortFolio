@@ -522,34 +522,47 @@
     const status = $("form-status");
     const btn = form.querySelector('button[type="submit"]');
     const inputs = form.querySelectorAll("input, textarea");
-    const payload = {
-      name: inputs[0]?.value?.trim() || "Portfolio Visitor",
-      email: inputs[1]?.value?.trim() || "",
-      subject: inputs[2]?.value?.trim() || "New message from portfolio",
-      message: inputs[3]?.value?.trim() || "",
-      _subject: `Portfolio Message: ${inputs[2]?.value?.trim() || "Hello"}`,
-      _template: "table",
-      _captcha: "false",
-    };
+    const name = inputs[0]?.value?.trim() || "Portfolio Visitor";
+    const email = inputs[1]?.value?.trim() || "";
+    const subject = inputs[2]?.value?.trim() || "New message from portfolio";
+    const message = inputs[3]?.value?.trim() || "";
+
+    const fd = new FormData();
+    fd.append("name", name);
+    fd.append("email", email);
+    fd.append("subject", subject);
+    fd.append("message", message);
+    fd.append("_subject", `Portfolio Message: ${subject}`);
+    fd.append("_template", "table");
+    fd.append("_captcha", "false");
 
     if (btn) btn.disabled = true;
     status.textContent = ">> Transmitting signal to inbox...";
 
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000);
     try {
       const res = await fetch(`https://formsubmit.co/ajax/${p.email}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload),
+        headers: { Accept: "application/json" },
+        body: fd,
+        signal: ctrl.signal,
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      clearTimeout(timer);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === "false") {
+        throw new Error(data.message || `HTTP ${res.status}`);
+      }
       status.textContent = `>> Message sent directly to ${p.email}!`;
       const r = form.getBoundingClientRect();
       spawnBurst(r.left + r.width / 2, r.top + r.height / 2, curPalette.hex2, 36);
       form.reset();
       showToast("Message Sent!");
     } catch (err) {
-      status.textContent = ">> Could not send right now. Please email directly.";
-      showToast("Send failed — try email");
+      clearTimeout(timer);
+      const mailto = `mailto:${p.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`;
+      status.innerHTML = `>> Form service blocked/slow. <a href="${mailto}" style="color:var(--accent);text-decoration:underline">Open email app instead →</a>`;
+      showToast("Use email app link");
     } finally {
       if (btn) btn.disabled = false;
     }
