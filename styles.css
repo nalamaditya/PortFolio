@@ -81,7 +81,7 @@ ul { list-style: none; }
   top: 0; left: 0;
   width: 26px; height: 26px;
   border-radius: 50%;
-  border: 1.5px solid var(--accent);
+  border: 2.5px solid var(--accent);
   transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 9999;
