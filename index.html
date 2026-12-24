@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="acid">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — Creative Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Background Canvas & Grain -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="noise-overlay" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- Top Scroll Progress -->
+  <div class="scroll-progress" id="scroll-progress"></div>
+
+  <!-- Floating HUD Navbar -->
+  <header class="navbar" id="navbar">
+    <a href="#home" class="brand" id="nav-logo">YN<span>//</span></a>
+
+    <nav class="nav-links" id="nav-links" aria-label="Primary navigation">
+      <a href="#about">About</a>
+      <a href="#skills">Stack</a>
+      <a href="#projects">Work</a>
+      <a href="#experience">Journey</a>
+      <a href="#certifications">Awards</a>
+      <a href="#writing">Notes</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="cmd-trigger" id="cmd-trigger" title="Open Command Palette (Ctrl+K)">
+        <span>⌘K</span>
+      </button>
+      <a href="#" class="btn-hud" id="nav-resume" target="_blank" rel="noopener">Resume ↗</a>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="home" class="hero">
+      <div class="container hero-layout">
+        <div class="hero-left">
+          <div class="status-pill">
+            <span class="pulse-dot"></span>
+            <span id="availability-text">OPEN TO OPPORTUNITIES</span>
+            <span class="sep">|</span>
+            <span id="live-clock" class="mono">00:00:00</span>
+          </div>
+
+          <p class="hero-kicker mono" id="hero-greeting">HI, MY NAME IS</p>
+          <h1 class="hero-title glitch" id="hero-name" data-text="YOUR NAME">YOUR NAME</h1>
+          <h2 class="hero-role" id="hero-role">Full-Stack Developer & Designer</h2>
+          <p class="hero-tagline" id="hero-tagline">
+            I build fast, accessible, and user-focused digital products from idea to production.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#projects" class="btn-primary magnetic">Explore Work <span>→</span></a>
+            <button class="btn-ghost magnetic" id="copy-email-hero">Copy Email</button>
+          </div>
+
+          <div class="hero-socials" id="hero-socials"></div>
+        </div>
+
+        <div class="hero-right">
+          <div class="holo-frame tilt-card" id="avatar-card">
+            <div class="holo-glow"></div>
+            <div class="holo-corners"><i></i><i></i><i></i><i></i></div>
+            <div class="avatar-box" id="hero-avatar">YN</div>
+            <div class="holo-meta">
+              <div>
+                <span class="mono muted">LOCATION</span>
+                <strong id="avatar-location">City, Country</strong>
+              </div>
+              <div>
+                <span class="mono muted">STATUS</span>
+                <strong id="avatar-status">Available</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini Terminal Preview -->
+          <div class="mini-terminal">
+            <div class="term-bar">
+              <span></span><span></span><span></span>
+              <em class="mono">~/portfolio/shell</em>
+            </div>
+            <div class="term-body mono" id="term-output">
+              <div><span class="accent">$</span> whoami</div>
+              <div class="muted" id="term-whoami">creative_engineer</div>
+              <div><span class="accent">$</span> hint</div>
+              <div class="muted">press <kbd>Ctrl+K</kbd> for command palette</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KINETIC MARQUEE -->
+    <div class="marquee-wrap" aria-hidden="true">
+      <div class="marquee-track" id="marquee-track-1"></div>
+    </div>
+
+    <!-- ABOUT (BENTO GRID) -->
+    <section id="about" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow mono">[ 01 / ABOUT ]</span>
+          <h2 class="section-title">Beyond the code.</h2>
+        </div>
+
+        <div class="bento-grid">
+          <div class="bento-card bento-bio spotlight tilt-card">
+            <div class="card-label mono">BIO.MD</div>
+            <div id="about-paragraphs"></div>
+          </div>
+
+          <div class="bento-card bento-facts spotlight tilt-card">
+            <div class="card-label mono">QUICK_FACTS</div>
+            <ul class="facts-list" id="quick-facts"></ul>
+          </div>
+
+          <div class="bento-stats" id="stats-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow mono">[ 02 / ARSENAL ]</span>
+          <h2 class="section-title">Tools I bend to my will.</h2>
+        </div>
+        <div class="skills-grid" id="skills-grid"></div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="section">
+      <div class="container">
+        <div class="section-head head-row">
+          <div>
+            <span class="eyebrow mono">[ 03 / SELECTED WORK ]</span>
+            <h2 class="section-title">Things I've built.</h2>
+          </div>
+          <div class="filter-bar" id="project-filters"></div>
+        </div>
+        <div class="projects-grid" id="projects-grid"></div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE & EDUCATION -->
+    <section id="experience" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow mono">[ 04 / TIMELINE ]</span>
+          <h2 class="section-title">Experience & Education.</h2>
+        </div>
+        <div class="journey-grid">
+          <div>
+            <h3 class="col-title mono">// EXPERIENCE</h3>
+            <div class="timeline" id="experience-timeline"></div>
+          </div>
+          <div>
+            <h3 class="col-title mono">// EDUCATION</h3>
+            <div class="timeline" id="education-timeline"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CERTIFICATIONS -->
+    <section id="certifications" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow mono">[ 05 / RECOGNITION ]</span>
+          <h2 class="section-title">Awards & Certifications.</h2>
+        </div>
+        <div class="certs-grid" id="certs-grid"></div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section id="testimonials" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow mono">[ 06 / SIGNALS ]</span>
+          <h2 class="section-title">What people say.</h2>
+        </div>
+        <div class="testimonials-grid" id="testimonials-grid"></div>
+      </div>
+    </section>
+
+    <!-- WRITING -->
+    <section id="writing" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow mono">[ 07 / TRANSMISSIONS ]</span>
+          <h2 class="section-title">Articles & Notes.</h2>
+        </div>
+        <div class="writing-grid" id="writing-grid"></div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section contact-section">
+      <div class="container">
+        <div class="contact-hero">
+          <span class="eyebrow mono">[ 08 / INITIATE CONTACT ]</span>
+          <h2 class="giant-cta">LET'S BUILD<br /><span class="accent-text">SOMETHING WILD.</span></h2>
+          <p class="muted" id="contact-subtitle">
+            Have a project, role, or idea in mind? Send me a message and I'll get back to you soon.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="bento-card spotlight">
+            <div class="card-label mono">DIRECT_CHANNELS</div>
+            <div id="contact-details"></div>
+            <div class="hero-socials" id="contact-socials" style="margin-top: 1.5rem;"></div>
+          </div>
+
+          <form class="bento-card contact-form" id="contact-form">
+            <div class="card-label mono">SEND_MESSAGE.SH</div>
+            <div class="form-row">
+              <label for="name" class="mono">NAME</label>
+              <input type="text" id="name" placeholder="Jane Doe" required />
+            </div>
+            <div class="form-row">
+              <label for="email" class="mono">EMAIL</label>
+              <input type="email" id="email" placeholder="jane@example.com" required />
+            </div>
+            <div class="form-row">
+              <label for="subject" class="mono">SUBJECT</label>
+              <input type="text" id="subject" placeholder="Let's build something cool" required />
+            </div>
+            <div class="form-row">
+              <label for="message" class="mono">MESSAGE</label>
+              <textarea id="message" rows="4" placeholder="Tell me everything..." required></textarea>
+            </div>
+            <button type="submit" class="btn-primary magnetic" style="width: 100%; justify-content: center;">
+              Transmit Message ↗
+            </button>
+            <p class="form-status mono" id="form-status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="mono" id="footer-copy">© 2026 YOUR NAME</p>
+      <a href="#home" class="mono back-top">↑ BACK TO TOP</a>
+    </div>
+  </footer>
+
+  <!-- Floating Vibe/Accent Switcher Dock -->
+  <div class="vibe-dock" aria-label="Accent color switcher">
+    <span class="mono dock-label">VIBE</span>
+    <button class="vibe-btn active" data-set-accent="acid" style="--swatch:#c8ff00" title="Acid Lime"></button>
+    <button class="vibe-btn" data-set-accent="cyber" style="--swatch:#00f0ff" title="Cyber Cyan"></button>
+    <button class="vibe-btn" data-set-accent="hyper" style="--swatch:#ff2e93" title="Hyper Magenta"></button>
+    <button class="vibe-btn" data-set-accent="solar" style="--swatch:#ff7a00" title="Solar Amber"></button>
+  </div>
+
+  <!-- Case Study Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="project-drawer" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <button class="drawer-close" id="drawer-close" aria-label="Close case study">×</button>
+      <div class="drawer-banner" id="drawer-banner"></div>
+      <div class="drawer-content">
+        <span class="mono accent" id="drawer-category"></span>
+        <h3 id="drawer-title"></h3>
+        <p class="muted" id="drawer-description"></p>
+        <div class="drawer-block">
+          <h4 class="mono">// KEY HIGHLIGHTS</h4>
+          <ul id="drawer-highlights"></ul>
+        </div>
+        <div class="tag-list" id="drawer-tags"></div>
+        <div class="drawer-links" id="drawer-links"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Command Palette (Ctrl+K) -->
+  <div class="cmd-backdrop" id="cmd-palette" aria-hidden="true">
+    <div class="cmd-box" role="dialog" aria-modal="true" aria-label="Command palette">
+      <input type="text" id="cmd-input" class="mono" placeholder="Type a command or jump to section..." autocomplete="off" />
+      <ul id="cmd-list"></ul>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast mono" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
