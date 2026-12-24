@@ -1,47 +1,47 @@
 /**
  * Single source of truth for your entire portfolio.
- * Replace the sample values below with your real details anytime!
+ * Updated with Nalam Aditya's resume and live GitHub projects.
  */
 window.portfolioData = {
   profile: {
-    initials: "YN",
-    name: "Your Name",
+    initials: "NA",
+    name: "Nalam Aditya",
     greeting: "Hi, my name is",
-    role: "Full-Stack Developer & Designer",
+    role: "CSE Student · AI Explorer · Problem Solver",
     tagline:
-      "I build fast, accessible, and user-focused digital products from idea to production.",
-    availability: "Open to opportunities",
-    statusCaption: "Available for Freelance / Full-time",
-    location: "City, Country",
-    email: "you@example.com",
-    phone: "+00 12345 67890",
+      "I explore AI, build practical web apps, and create interactive tools to solve real-world problems.",
+    availability: "Open to internships & collaborations",
+    statusCaption: "Available for Internships / Collaborations",
+    location: "Hyderabad, India",
+    email: "nalamaditya2008@gmail.com",
+    phone: "+91 9550435398",
     resumeUrl: "#",
     avatarImage: "", // Optional: path or URL to your headshot (e.g., "assets/photo.jpg")
   },
 
   socials: [
-    { label: "GitHub", url: "https://github.com/yourusername" },
-    { label: "LinkedIn", url: "https://linkedin.com/in/yourusername" },
-    { label: "X / Twitter", url: "https://x.com/yourusername" },
-    { label: "Email", url: "mailto:you@example.com" },
+    { label: "GitHub", url: "https://github.com/nalamaditya" },
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/nalam-bala-aditya-yaswanth-532976416/" },
+    { label: "LeetCode", url: "https://leetcode.com/u/adityanalam/" },
+    { label: "Email", url: "mailto:nalamaditya2008@gmail.com" },
   ],
 
   about: {
     paragraphs: [
-      "I'm a passionate developer who loves turning complex problems into clean, intuitive web applications. With a strong foundation in both frontend and backend engineering, I focus on performance, maintainability, and thoughtful user experiences.",
-      "This is a sample bio paragraph. When you share your background, interests, and goals, I'll replace all of this with your real story.",
+      "I'm Nalam Bala Aditya Yaswanth, a second-year B.Tech Computer Science and Engineering student at CVR College of Engineering, Hyderabad, with a CGPA of 9.29/10. I focus strongly on algorithmic problem-solving, competitive programming, and AI-driven applications.",
+      "I actively participate in national-level hackathons including Smart India Hackathon 2026, DP World National Hackathon, PRISMTECH 2026, and HackDevengers 1.0 — turning real-world ideas into working, deployed products.",
     ],
     quickFacts: [
-      { label: "Location", value: "City, Country" },
-      { label: "Experience", value: "3+ Years" },
-      { label: "Focus", value: "Web & Product Engineering" },
-      { label: "Languages", value: "English" },
+      { label: "Location", value: "Hyderabad, India" },
+      { label: "Education", value: "2nd Year B.Tech CSE" },
+      { label: "Focus", value: "AI, DSA & Problem Solving" },
+      { label: "Languages", value: "Telugu, Hindi, English" },
     ],
     stats: [
-      { value: "15+", label: "Projects Completed" },
-      { value: "3+", label: "Years Experience" },
-      { value: "10+", label: "Happy Clients / Teams" },
-      { value: "99%", label: "On-Time Delivery" },
+      { value: "5+", label: "Live Projects" },
+      { value: "9.29", label: "B.Tech CGPA" },
+      { value: "4+", label: "Hackathons" },
+      { value: "10.0", label: "Class X GPA" },
     ],
   },
 
@@ -66,121 +66,225 @@ window.portfolioData = {
 
   projects: [
     {
-      title: "Project Alpha — Task & Workflow App",
-      category: "Web App",
+      title: "Recallio — Multimodal RAG Chatbot",
+      category: "AI / ML",
       gradient: "linear-gradient(135deg, #4e6ef2, #7c5cff)",
       shortDescription:
-        "A collaborative workspace for teams to plan sprints, track tasks, and visualize progress in real time.",
+        "Universal multimodal RAG chatbot supporting YouTube videos, playlists, PDFs, Office docs, images, web links, and voice input with hybrid vector + keyword search.",
       highlights: [
-        "Real-time updates with WebSockets",
-        "Role-based access control and workspaces",
-        "Responsive drag-and-drop Kanban board",
+        "Hybrid search with Gemini embeddings & SQLite FTS5 BM25 (RRF)",
+        "KaTeX math rendering, voice-to-text mic input, and task modes",
+        "Responsive light/dark UI with smooth circular theme transition",
       ],
-      tags: ["React", "Node.js", "PostgreSQL", "WebSockets"],
-      liveUrl: "#",
-      repoUrl: "#",
+      tags: ["Python", "FastAPI", "React", "Gemini API", "RAG"],
+      liveUrl: "https://recallio-ounm.onrender.com/",
+      repoUrl: "https://github.com/nalamaditya/RagChatBot",
     },
     {
-      title: "Project Beta — AI Notes Assistant",
-      category: "AI / ML",
+      title: "StreetLens — Civic Issue Platform",
+      category: "Web App",
       gradient: "linear-gradient(135deg, #0ea5e9, #2563eb)",
       shortDescription:
-        "Smart note-taking tool that summarizes long documents, extracts action items, and enables semantic search.",
+        "AI-powered civic-tech platform designed to simplify civic issue reporting and tracking, connecting citizens with technology-driven solutions for community problems.",
       highlights: [
-        "Vector-powered semantic search across notes",
-        "One-click executive summaries",
-        "Clean markdown editor with keyboard shortcuts",
+        "Streamlined civic issue reporting and status tracking",
+        "AI-assisted categorization for community problems",
+        "Clean, accessible interface built for everyday citizens",
       ],
-      tags: ["Python", "FastAPI", "Next.js", "Vector DB"],
-      liveUrl: "#",
-      repoUrl: "#",
+      tags: ["TypeScript", "AI", "Civic-Tech", "Web App"],
+      liveUrl: "https://street-lens-seven.vercel.app",
+      repoUrl: "https://github.com/nalamaditya/StreetLens",
     },
     {
-      title: "Project Gamma — E-Commerce Storefront",
-      category: "Full-Stack",
+      title: "FlowSafe-AI — Crowd Management",
+      category: "AI / ML",
       gradient: "linear-gradient(135deg, #10b981, #0d9488)",
       shortDescription:
-        "High-performance online store with product filtering, cart persistence, checkout flow, and admin dashboard.",
+        "Intelligent crowd management platform using real-time conditions and historical patterns to predict crowd density, waiting times, and congestion.",
       highlights: [
-        "Server-side rendering for fast SEO performance",
-        "Inventory and order management dashboard",
-        "Mobile-first responsive shopping experience",
+        "Real-time and future crowd-level predictions",
+        "Smart recommendations to avoid overcrowding",
+        "Adaptable for campuses, stadiums, hospitals, and malls",
       ],
-      tags: ["Next.js", "TypeScript", "Stripe", "MongoDB"],
-      liveUrl: "#",
-      repoUrl: "#",
+      tags: ["JavaScript", "AI / ML", "Predictive Analytics"],
+      liveUrl: "https://flow-safe-ai.vercel.app",
+      repoUrl: "https://github.com/nalamaditya/FlowSafe-AI",
     },
     {
-      title: "Project Delta — Personal Finance Tracker",
+      title: "StreakBoard — Habit & Productivity",
       category: "Web App",
       gradient: "linear-gradient(135deg, #f59e0b, #ef4444)",
       shortDescription:
-        "Track expenses, monthly budgets, and savings goals with clear visual breakdowns and CSV export.",
+        "All-in-one habit and productivity dashboard to track daily streaks, flexible schedules, monthly heatmaps, Boss tasks, energy/mood logs, budgets, and XP levels.",
       highlights: [
-        "Interactive spending charts by category",
-        "Recurring transaction reminders",
-        "Local-first privacy mode",
+        "Daily streaks, flexible scheduling, and monthly progress heatmaps",
+        "Big 3 priorities, yearly milestones, and XP consistency leveling",
+        "Clean dashboard with energy, focus, mood, and budget tracking",
       ],
-      tags: ["JavaScript", "HTML/CSS", "Chart.js"],
-      liveUrl: "#",
-      repoUrl: "#",
+      tags: ["HTML", "CSS", "JavaScript", "Productivity"],
+      liveUrl: "https://streak-board-mauve.vercel.app",
+      repoUrl: "https://github.com/nalamaditya/StreakBoard",
+    },
+    {
+      title: "RESQ-X",
+      category: "Full-Stack",
+      gradient: "linear-gradient(135deg, #ec4899, #8b5cf6)",
+      shortDescription:
+        "Emergency response and rescue platform deployed on Vercel, designed to deliver fast, accessible assistance when it matters most.",
+      highlights: [
+        "Rapid-access emergency response web interface",
+        "Deployed live on Vercel for instant availability",
+      ],
+      tags: ["Web App", "Vercel", "Emergency Tech"],
+      liveUrl: "https://resq-x-blond.vercel.app",
+      repoUrl: "https://github.com/nalamaditya/RESQ-X",
     },
   ],
 
   experience: [
     {
-      period: "2024 — Present",
-      role: "Senior Software Engineer",
-      organization: "Sample Tech Company",
+      period: "Dec 2026",
+      role: "Launched Recallio — Multimodal RAG Chatbot",
+      organization: "Personal AI Project · Live on Render",
       description:
-        "Leading frontend architecture and delivering full-stack features for high-traffic web applications.",
+        "Built and deployed a universal multimodal RAG chatbot powered by FastAPI, React, hybrid vector + BM25 search, and Gemini API.",
       bullets: [
-        "Improved core page load speed by 40% through code splitting and caching.",
-        "Mentored junior developers and established component library standards.",
+        "Supports YouTube videos/playlists, PDFs, Office docs, images, web links, and voice input.",
+        "Added KaTeX math rendering, RAG evaluation metrics, and responsive light/dark themes.",
       ],
     },
     {
-      period: "2022 — 2024",
-      role: "Software Developer",
-      organization: "Sample Studio / Startup",
+      period: "2026",
+      role: "Smart India Hackathon (SIH) 2026",
+      organization: "National Hackathon — SIH26032 & SIH26043",
       description:
-        "Built customer-facing web apps, REST APIs, and automated testing pipelines in a fast-paced team.",
+        "Competed and developed comprehensive web and mobile system architectures.",
       bullets: [
-        "Shipped 8+ production features from design mockup to deployment.",
-        "Integrated third-party analytics and payment providers.",
+        "Designed mandi wait-time tracking, slot booking, crop quality verification, transport management, and NPCI Aadhaar bank-seeding alerts (SIH26032).",
+        "Researched AI-driven challenge-matching platform architectures (SIH26043).",
+      ],
+    },
+    {
+      period: "2026",
+      role: "PRISMTECH 2026 — 24-Hour Hackathon",
+      organization: "KLH University",
+      description:
+        "Built and pitched a rapid prototype during an intensive 24-hour national-level hackathon.",
+      bullets: [
+        "Earned Certificate of Participation for end-to-end teamwork and delivery.",
+      ],
+    },
+    {
+      period: "2026",
+      role: "DP World National Hackathon",
+      organization: "National-Level Competition",
+      description:
+        "Collaborated on practical problem-solving and system design under national-level competition constraints.",
+      bullets: [
+        "Explored scalable engineering approaches and rapid prototyping.",
+      ],
+    },
+    {
+      period: "2026",
+      role: "HackDevengers 1.0 — 8-Hour Online Hackathon",
+      organization: "Devengers",
+      description:
+        "Designed and built a functional solution in an 8-hour sprint.",
+      bullets: [
+        "Awarded Certificate of Appreciation by Devengers.",
+      ],
+    },
+    {
+      period: "2026",
+      role: "Gen AI / ML Workshop",
+      organization: "IIT Hyderabad (IncuxAI)",
+      description:
+        "Attended hands-on sessions on generative AI, machine learning workflows, and modern AI applications.",
+      bullets: [
+        "Applied workshop concepts toward AI projects like Recallio, FlowSafe-AI, and StreetLens.",
+      ],
+    },
+    {
+      period: "2025 — Present",
+      role: "DSA 30X Bootcamp & Competitive Programming",
+      organization: "Syntax Error Academy · LeetCode · Codeforces",
+      description:
+        "Consistently sharpening algorithmic thinking and problem-solving skills.",
+      bullets: [
+        "Completed DSA 30X Bootcamp (Certificate of Completion, Syntax Error Academy).",
+        "Active participant in algorithmic challenges on LeetCode and Codeforces.",
       ],
     },
   ],
 
   education: [
     {
-      period: "2018 — 2022",
-      role: "B.Tech / B.Sc. in Computer Science",
-      organization: "Sample University",
+      period: "2025 — 2029",
+      role: "B.Tech in Computer Science and Engineering",
+      organization: "CVR College of Engineering, Hyderabad",
       description:
-        "Focused on software engineering, data structures, databases, and web technologies.",
+        "Second Year, Section CSE-E. Focusing on Data Structures & Algorithms, OOP, DBMS, System Architecture, and AI-driven applications.",
       bullets: [
-        "GPA: 8.8 / 10 (replace with yours)",
-        "Led the university coding club / hackathon team.",
+        "CGPA: 9.29 / 10",
+        "Areas of interest: DSA, Competitive Programming, AI-Driven Applications.",
+      ],
+    },
+    {
+      period: "2023 — 2025",
+      role: "Intermediate (Class XI–XII)",
+      organization: "Nine Education, Kothapet",
+      description:
+        "Completed higher secondary education with strong academic performance.",
+      bullets: [
+        "Marks: 974 / 1000",
+      ],
+    },
+    {
+      period: "Till 2023",
+      role: "Secondary School (up to Class X)",
+      organization: "Bhashyam High School, Vanasthalipuram",
+      description:
+        "Graduated with a perfect score in Class X.",
+      bullets: [
+        "GPA: 10.0 / 10",
       ],
     },
   ],
 
   certifications: [
     {
-      title: "AWS Certified Cloud Practitioner",
-      issuer: "Amazon Web Services",
-      date: "2025",
+      title: "Python Basics for Beginners — Certificate of Completion",
+      issuer: "E-Box (Amphisoft) · CVR",
+      date: "Mar – Jun 2026",
     },
     {
-      title: "Full-Stack Web Development Certificate",
-      issuer: "Sample Platform",
-      date: "2024",
+      title: "DSA 30X Bootcamp — Certificate of Completion",
+      issuer: "Syntax Error Academy",
+      date: "2026",
+      file: "assets/certificates/dsa-30x-bootcamp.jpg",
     },
     {
-      title: "Hackathon Winner — Best UI/UX",
-      issuer: "Sample Annual Hackathon",
-      date: "2023",
+      title: "PRISMTECH 2026 — 24-Hour National Level Hackathon",
+      issuer: "KLH Aziznagar (IEEE SB & Photonics Society)",
+      date: "Sep 19–20, 2026",
+      file: "assets/certificates/prismtech-2026.jpg",
+    },
+    {
+      title: "Ideathon 2K26 — Certificate of Participation",
+      issuer: "CVR College of Engineering, IIC & AICTE",
+      date: "Aug 31 – Sep 1, 2026",
+      file: "assets/certificates/ideathon-2k26.jpg",
+    },
+    {
+      title: "HackDavengers 1.0 — Certificate of Appreciation",
+      issuer: "Devengers & Unstop (8HR Online Hackathon)",
+      date: "Aug 2026",
+      file: "assets/certificates/hackdavengers-1-0.jpg",
+    },
+    {
+      title: "Gen AI / ML Workshop",
+      issuer: "IIT Hyderabad (IncuxAI)",
+      date: "2026",
     },
   ],
 
@@ -188,38 +292,21 @@ window.portfolioData = {
     {
       quote:
         "Reliable, detail-oriented, and great at turning vague ideas into polished products quickly.",
-      author: "Alex Morgan",
-      role: "Product Manager, Sample Co.",
+      author: "Peer Feedback",
+      role: "Hackathon Teammate",
     },
     {
       quote:
-        "One of the most thoughtful developers I've worked with — strong both technically and in communication.",
-      author: "Samira Patel",
-      role: "Engineering Lead, Sample Studio",
+        "Strong foundation in problem-solving and always eager to explore new AI tools and architectures.",
+      author: "Collaborator",
+      role: "CSE-E, CVR College of Engineering",
     },
   ],
 
-  writing: [
-    {
-      title: "Building Fast, Maintainable Web Apps Without Over-Engineering",
-      date: "Oct 2026",
-      readTime: "5 min read",
-      summary:
-        "Lessons learned on keeping frontend architecture simple, accessible, and easy for teams to evolve.",
-      url: "#",
-    },
-    {
-      title: "A Practical Guide to Clean Component Design",
-      date: "Jul 2026",
-      readTime: "4 min read",
-      summary:
-        "How to structure reusable UI components so they stay flexible without becoming bloated.",
-      url: "#",
-    },
-  ],
+  writing: [],
 
   contact: {
     subtitle:
-      "Have a project, role, or idea in mind? Send me a message and I'll get back to you soon.",
+      "Have a project, internship opportunity, or hackathon idea? Send me a message and I'll get back to you soon.",
   },
 };
