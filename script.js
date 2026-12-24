@@ -516,13 +516,43 @@
     spawnBurst(r.left + r.width / 2, r.top + r.height / 2, curPalette.hex, 36);
     showToast(`COPIED: ${p.email}`);
   });
-  $("contact-form").addEventListener("submit", (e) => {
+  $("contact-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    $("form-status").textContent = ">> Signal launched! (demo mode — connect Formspree/EmailJS later).";
-    const r = e.target.getBoundingClientRect();
-    spawnBurst(r.left + r.width / 2, r.top + r.height / 2, curPalette.hex2, 36);
-    e.target.reset();
-    showToast("Message Launched!");
+    const form = e.target;
+    const status = $("form-status");
+    const btn = form.querySelector('button[type="submit"]');
+    const inputs = form.querySelectorAll("input, textarea");
+    const payload = {
+      name: inputs[0]?.value?.trim() || "Portfolio Visitor",
+      email: inputs[1]?.value?.trim() || "",
+      subject: inputs[2]?.value?.trim() || "New message from portfolio",
+      message: inputs[3]?.value?.trim() || "",
+      _subject: `Portfolio Message: ${inputs[2]?.value?.trim() || "Hello"}`,
+      _template: "table",
+      _captcha: "false",
+    };
+
+    if (btn) btn.disabled = true;
+    status.textContent = ">> Transmitting signal to inbox...";
+
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${p.email}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      status.textContent = `>> Message sent directly to ${p.email}!`;
+      const r = form.getBoundingClientRect();
+      spawnBurst(r.left + r.width / 2, r.top + r.height / 2, curPalette.hex2, 36);
+      form.reset();
+      showToast("Message Sent!");
+    } catch (err) {
+      status.textContent = ">> Could not send right now. Please email directly.";
+      showToast("Send failed — try email");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   });
   $("footer-copy").textContent = `© ${new Date().getFullYear()} ${p.name.toUpperCase()} // WORLD V3`;
 
