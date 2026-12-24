@@ -516,25 +516,50 @@
     spawnBurst(r.left + r.width / 2, r.top + r.height / 2, curPalette.hex, 36);
     showToast(`COPIED: ${p.email}`);
   });
-  $("contact-form").addEventListener("submit", (e) => {
+  $("contact-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.target;
     const status = $("form-status");
+    const btn = form.querySelector('button[type="submit"]');
     const inputs = form.querySelectorAll("input, textarea");
     const name = inputs[0]?.value?.trim() || "Portfolio Visitor";
     const email = inputs[1]?.value?.trim() || "";
     const subject = inputs[2]?.value?.trim() || "New message from portfolio";
     const message = inputs[3]?.value?.trim() || "";
 
-    const body = `From: ${name}${email ? ` (${email})` : ""}\n\n${message}`;
-    const mailto = `mailto:${p.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (btn) btn.disabled = true;
+    status.textContent = ">> Sending message directly to inbox...";
 
-    window.location.href = mailto;
-    status.innerHTML = `>> Opening your email app addressed to <strong>${p.email}</strong>. <a href="${mailto}" style="color:var(--accent);text-decoration:underline">Click here if it didn't open →</a>`;
-    const r = form.getBoundingClientRect();
-    spawnBurst(r.left + r.width / 2, r.top + r.height / 2, curPalette.hex2, 36);
-    form.reset();
-    showToast("Opening Email App!");
+    const fd = new FormData();
+    fd.append("access_key", "2ca17689-1e5c-4adf-9850-e4975758bd60");
+    fd.append("name", name);
+    fd.append("email", email);
+    fd.append("subject", `[Portfolio] ${subject}`);
+    fd.append("message", message);
+    fd.append("from_name", "Nalam Aditya Portfolio");
+
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: fd,
+      });
+      const result = await res.json();
+      if (!res.ok || !result.success) {
+        throw new Error(result.message || `HTTP ${res.status}`);
+      }
+      status.textContent = `>> Message sent directly to ${p.email}!`;
+      const r = form.getBoundingClientRect();
+      spawnBurst(r.left + r.width / 2, r.top + r.height / 2, curPalette.hex2, 36);
+      form.reset();
+      showToast("Message Sent!");
+    } catch (err) {
+      const body = `From: ${name}${email ? ` (${email})` : ""}\n\n${message}`;
+      const mailto = `mailto:${p.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      status.innerHTML = `>> Could not send automatically. <a href="${mailto}" style="color:var(--accent);text-decoration:underline">Open email app instead →</a>`;
+      showToast("Send failed — use email link");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   });
   $("footer-copy").textContent = `© ${new Date().getFullYear()} ${p.name.toUpperCase()} // WORLD V3`;
 
