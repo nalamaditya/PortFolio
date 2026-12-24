@@ -79,7 +79,7 @@ ul { list-style: none; }
 .cursor {
   position: fixed;
   top: 0; left: 0;
-  width: 18px; height: 18px;
+  width: 26px; height: 26px;
   border-radius: 50%;
   border: 1.5px solid var(--accent);
   transform: translate(-50%, -50%);
@@ -542,7 +542,7 @@ main { position: relative; z-index: 10; }
 }
 .pal-label { font-size: 0.64rem; color: var(--muted); letter-spacing: 0.12em; }
 .pal-btn {
-  width: 18px; height: 18px; border-radius: 50%;
+  width: 26px; height: 26px; border-radius: 50%;
   background: var(--sw);
   border: 2px solid transparent;
   cursor: pointer;
