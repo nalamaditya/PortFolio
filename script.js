@@ -430,15 +430,78 @@
     $("deck-count").textContent = `${qIdx + 1} / ${tList.length}`;
   }
   renderStack();
-  function nextQuote() { qIdx = (qIdx + 1) % data.testimonials.length; renderStack(); }
-  function prevQuote() { qIdx = (qIdx - 1 + data.testimonials.length) % data.testimonials.length; renderStack(); }
+  let deckBusy = false;
+  function flingDeck(dir) {
+    if (deckBusy) return;
+    const stack = $("testimonial-stack");
+    const topCard = stack.querySelector(".stack-card");
+    if (!topCard) {
+      qIdx = (qIdx + dir + data.testimonials.length) % data.testimonials.length;
+      renderStack();
+      return;
+    }
+    deckBusy = true;
+    topCard.style.transition = "transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.44s ease";
+    topCard.style.transform = `perspective(1000px) translate3d(0px, ${-dir * 95}%, 40px) rotateX(${dir * 42}deg) scale(0.92)`;
+    topCard.style.opacity = "0";
+    setTimeout(() => {
+      qIdx = (qIdx + dir + data.testimonials.length) % data.testimonials.length;
+      renderStack();
+      const newTop = stack.querySelector(".stack-card");
+      if (newTop) {
+        newTop.style.transition = "none";
+        newTop.style.transform = `perspective(1000px) translate3d(0px, ${dir * 28}px, -40px) rotateX(${-dir * 16}deg) scale(0.95)`;
+        newTop.style.opacity = "0.35";
+        requestAnimationFrame(() => {
+          newTop.style.transition = "transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.42s ease";
+          newTop.style.transform = "translate3d(0px, 0px, 0px) rotateX(0deg) scale(1)";
+          newTop.style.opacity = "1";
+        });
+      }
+      setTimeout(() => { deckBusy = false; }, 500);
+    }, 360);
+  }
+  function nextQuote() { flingDeck(1); }
+  function prevQuote() { flingDeck(-1); }
   $("testimonial-stack").addEventListener("click", nextQuote);
   $("deck-next").addEventListener("click", nextQuote);
   $("deck-prev").addEventListener("click", prevQuote);
 
-  $("certs-list").innerHTML = data.certifications
-    .map((c) => `<div class="glass mini-card"><span class="mono accent" style="font-size:0.7rem">${c.date}</span><h4>${c.title}</h4><p>${c.issuer}</p></div>`)
+  const certsEl = $("certs-list");
+  certsEl.innerHTML = data.certifications
+    .map((c) => {
+      const preview = c.file
+        ? `<a href="${c.file}" target="_blank" rel="noopener" class="cert-thumb-wrap" style="display:block;width:100%;height:165px;overflow:hidden;border-radius:10px;margin-bottom:12px"><img src="${c.file}" alt="${c.title}" class="cert-thumb" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" /></a>`
+        : `<div class="cert-thumb-wrap cert-thumb-empty" style="display:flex;align-items:center;justify-content:center;width:100%;height:165px;border-radius:10px;margin-bottom:12px"><span class="mono accent" style="font-size:0.72rem;opacity:0.75">CERTIFICATE</span></div>`;
+      const actions = c.file
+        ? `<div class="cert-actions"><a class="mono accent" href="${c.file}" target="_blank" rel="noopener">View ↗</a><a class="mono" style="color:var(--muted)" href="${c.file}" download>Download ↓</a></div>`
+        : "";
+      return `<div class="glass mini-card cert-card" style="flex:0 0 320px;min-width:320px">${preview}<span class="mono accent" style="font-size:0.7rem">${c.date}</span><h4>${c.title}</h4><p>${c.issuer}</p>${actions}</div>`;
+    })
     .join("");
+
+  // Scroll-pinned horizontal translation (mirrors Section 04 Horizontal Showcase)
+  const certsTrack = $("certs-track");
+  const certsFill = $("certs-fill");
+  const certsCounter = $("certs-counter");
+  const totalCerts = data.certifications.length;
+  function updateCertsScroll() {
+    if (!certsTrack) return;
+    const rect = certsTrack.getBoundingClientRect();
+    const scrollable = Math.max(1, certsTrack.offsetHeight - window.innerHeight);
+    const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
+    const maxShift = Math.max(0, certsEl.scrollWidth - certsEl.parentElement.clientWidth);
+    certsEl.style.transform = `translate3d(${-progress * maxShift}px, 0, 0)`;
+    if (certsFill) certsFill.style.width = `${progress * 100}%`;
+    if (certsCounter) {
+      const idx = Math.min(totalCerts, Math.floor(progress * totalCerts) + 1);
+      certsCounter.textContent = `${String(idx).padStart(2, "0")} / ${String(totalCerts).padStart(2, "0")}`;
+    }
+  }
+  window.addEventListener("scroll", updateCertsScroll, { passive: true });
+  window.addEventListener("resize", updateCertsScroll);
+  updateCertsScroll();
+
   $("writing-list").innerHTML = data.writing
     .map((w) => `<a class="glass mini-card" href="${w.url}"><span class="mono accent" style="font-size:0.7rem">${w.date} · ${w.readTime}</span><h4>${w.title} ↗</h4><p>${w.summary}</p></a>`)
     .join("");
@@ -623,6 +686,12 @@
     const sp = $("spine-wrap").getBoundingClientRect();
     const sProg = Math.min(1, Math.max(0, (window.innerHeight * 0.72 - sp.top) / (sp.height || 1)));
     spinePath.style.strokeDashoffset = `${spineLen * (1 - sProg)}`;
+    const lineBottom = sp.top + sProg * (sp.height || 0);
+    document.querySelectorAll(".t-card").forEach((card) => {
+      const cr = card.getBoundingClientRect();
+      const dotY = cr.top + cr.height / 2;
+      card.classList.toggle("dot-filled", lineBottom >= dotY);
+    });
 
     // Smooth cursor follow
     cx += (mx - cx) * 0.16;

@@ -426,8 +426,19 @@ main { position: relative; z-index: 10; }
 .timeline-items { display: flex; flex-direction: column; gap: 1.25rem; }
 .t-card { padding: 1.4rem 1.6rem; position: relative; cursor: pointer; transition: border-color 0.2s; }
 .t-card::before {
-  content: ""; position: absolute; left: -2.62rem; top: 1.7rem;
-  width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent);
+  content: ""; position: absolute; left: calc(8px - 2.8rem); top: 50%;
+  transform: translateY(-50%);
+  width: 12px; height: 12px; border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--bg, #090b14);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 6px rgba(139, 92, 246, 0.25);
+  transition: background 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
+}
+.t-card.dot-filled::before {
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent);
+  transform: translateY(-50%) scale(1.12);
 }
 .t-card:hover { border-color: var(--accent); }
 .t-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
@@ -547,4 +558,76 @@ main { position: relative; z-index: 10; }
   .hscroll-track { height: auto; }
   .hscroll-sticky { position: relative; height: auto; }
   .hscroll-viewport { overflow-x: auto; padding-bottom: 1rem; }
+}
+
+
+/* Horizontal scrolling certificates with preview thumbnails */
+.certs-scroll {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 12px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.certs-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+.certs-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 999px;
+}
+.certs-scroll::-webkit-scrollbar-thumb {
+  background: var(--accent, #8b5cf6);
+  border-radius: 999px;
+}
+.cert-card {
+  flex: 0 0 280px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+}
+.cert-thumb-wrap {
+  display: block;
+  width: 100%;
+  height: 155px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cert-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+.cert-thumb-wrap:hover .cert-thumb {
+  transform: scale(1.04);
+}
+.cert-thumb-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cert-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 0.78rem;
+}
+
+.signals-bottom {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 32px;
+}
+@media (max-width: 768px) {
+  .signals-bottom {
+    grid-template-columns: 1fr !important;
+  }
 }

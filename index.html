@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <!-- Custom Shader + 3D WebGL Background -->
@@ -97,8 +97,8 @@
     <section id="about" class="section about-section" data-idx="02">
       <div class="container">
         <div class="sec-head">
-          <span class="mono eyebrow">[ 02 // IDENTITY LAB ]</span>
-          <h2 class="sec-title">Grab the pass. Read the story.</h2>
+          <span class="mono eyebrow">[ 02 // ABOUT ME ]</span>
+          <h2 class="sec-title">About Me.</h2>
         </div>
 
         <div class="about-grid">
@@ -138,8 +138,8 @@
     <section id="skills" class="section skills-section" data-idx="03">
       <div class="container">
         <div class="sec-head">
-          <span class="mono eyebrow">[ 03 // ARSENAL ]</span>
-          <h2 class="sec-title">Scroll faster to warp the stack.</h2>
+          <span class="mono eyebrow">[ 03 // TECH STACK ]</span>
+          <h2 class="sec-title">Skills & Technologies.</h2>
         </div>
       </div>
 
@@ -175,8 +175,8 @@
       <div class="hscroll-sticky">
         <div class="hscroll-hud">
           <div>
-            <span class="mono eyebrow">[ 04 // HORIZONTAL SHOWCASE ]</span>
-            <h2 class="hscroll-title">Selected Work.</h2>
+            <span class="mono eyebrow">[ 04 // PROJECTS ]</span>
+            <h2 class="hscroll-title">Featured Projects.</h2>
           </div>
           <div class="filter-bar" id="project-filters"></div>
           <div class="hscroll-counter mono" id="hscroll-counter">01 / 04</div>
@@ -197,8 +197,8 @@
       <div class="container">
         <div class="sec-head head-split">
           <div>
-            <span class="mono eyebrow">[ 05 // TIMELINE ]</span>
-            <h2 class="sec-title">Path & Milestones.</h2>
+            <span class="mono eyebrow">[ 05 // JOURNEY ]</span>
+            <h2 class="sec-title">Experience & Education.</h2>
           </div>
           <div class="tab-switch">
             <button class="tab-btn active" data-tab="experience">Experience</button>
@@ -222,26 +222,38 @@
     <section id="signals" class="section signals-section" data-idx="06">
       <div class="container">
         <div class="sec-head">
-          <span class="mono eyebrow">[ 06 // SIGNALS ]</span>
-          <h2 class="sec-title">Awards, Praise & Writing.</h2>
+          <span class="mono eyebrow">[ 06 // CREDENTIALS ]</span>
+          <h2 class="sec-title">Certifications & Feedback.</h2>
         </div>
 
-        <div class="signals-grid">
+        <!-- Pinned Horizontal Scroll for Certifications (same pattern as Section 04) -->
+        <div class="hscroll-track" id="certs-track" style="height:260vh;margin-bottom:48px">
+          <div class="hscroll-sticky" style="padding-top:24px;padding-bottom:24px">
+            <div class="hscroll-hud">
+              <div>
+                <span class="mono eyebrow">// CERTIFICATIONS</span>
+                <h3 class="hscroll-title" style="font-size:clamp(1.6rem,3vw,2.2rem)">Certificates.</h3>
+              </div>
+              <div class="hscroll-counter mono" id="certs-counter">01 / 06</div>
+            </div>
+            <div class="hscroll-viewport">
+              <div class="hscroll-rail" id="certs-list" style="gap:20px;align-items:stretch"></div>
+            </div>
+            <div class="hscroll-bar"><div class="hscroll-fill" id="certs-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- Testimonial Deck & Articles below separately -->
+        <div class="signals-grid signals-bottom">
           <!-- Tactile 3D Stacked Card Deck for Testimonials -->
           <div class="stack-col">
-            <span class="mono eyebrow">// TESTIMONIAL DECK (CLICK TO FLING)</span>
+            <span class="mono eyebrow">// TESTIMONIALS (CLICK TO FLIP)</span>
             <div class="card-stack" id="testimonial-stack" data-cursor="NEXT"></div>
             <div class="stack-controls">
               <button class="pill-btn mono" id="deck-prev">← Prev</button>
               <span class="mono muted" id="deck-count">1 / 2</span>
               <button class="pill-btn mono" id="deck-next">Next →</button>
             </div>
-          </div>
-
-          <!-- Certifications Holographic Tiles -->
-          <div class="stack-col">
-            <span class="mono eyebrow">// CERTIFICATIONS & AWARDS</span>
-            <div class="certs-list" id="certs-list"></div>
           </div>
 
           <!-- Writing Index -->
@@ -260,7 +272,7 @@
       <div class="container">
         <div class="contact-layout">
           <div class="contact-left">
-            <span class="mono eyebrow">[ 07 // TRANSMIT ]</span>
+            <span class="mono eyebrow">[ 07 // CONTACT ]</span>
             <h2 class="giant-contact">LET'S BUILD<br /><span class="accent">THE FUTURE.</span></h2>
             <p class="muted" id="contact-subtitle"></p>
 
