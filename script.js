@@ -516,56 +516,25 @@
     spawnBurst(r.left + r.width / 2, r.top + r.height / 2, curPalette.hex, 36);
     showToast(`COPIED: ${p.email}`);
   });
-  $("contact-form").addEventListener("submit", async (e) => {
+  $("contact-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const form = e.target;
     const status = $("form-status");
-    const btn = form.querySelector('button[type="submit"]');
     const inputs = form.querySelectorAll("input, textarea");
     const name = inputs[0]?.value?.trim() || "Portfolio Visitor";
     const email = inputs[1]?.value?.trim() || "";
     const subject = inputs[2]?.value?.trim() || "New message from portfolio";
     const message = inputs[3]?.value?.trim() || "";
 
-    const fd = new FormData();
-    fd.append("name", name);
-    fd.append("email", email);
-    fd.append("subject", subject);
-    fd.append("message", message);
-    fd.append("_subject", `Portfolio Message: ${subject}`);
-    fd.append("_template", "table");
-    fd.append("_captcha", "false");
+    const body = `From: ${name}${email ? ` (${email})` : ""}\n\n${message}`;
+    const mailto = `mailto:${p.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-    if (btn) btn.disabled = true;
-    status.textContent = ">> Transmitting signal to inbox...";
-
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 10000);
-    try {
-      const res = await fetch(`https://formsubmit.co/ajax/${p.email}`, {
-        method: "POST",
-        headers: { Accept: "application/json" },
-        body: fd,
-        signal: ctrl.signal,
-      });
-      clearTimeout(timer);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.success === "false") {
-        throw new Error(data.message || `HTTP ${res.status}`);
-      }
-      status.textContent = `>> Message sent directly to ${p.email}!`;
-      const r = form.getBoundingClientRect();
-      spawnBurst(r.left + r.width / 2, r.top + r.height / 2, curPalette.hex2, 36);
-      form.reset();
-      showToast("Message Sent!");
-    } catch (err) {
-      clearTimeout(timer);
-      const mailto = `mailto:${p.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`;
-      status.innerHTML = `>> Form service blocked/slow. <a href="${mailto}" style="color:var(--accent);text-decoration:underline">Open email app instead →</a>`;
-      showToast("Use email app link");
-    } finally {
-      if (btn) btn.disabled = false;
-    }
+    window.location.href = mailto;
+    status.innerHTML = `>> Opening your email app addressed to <strong>${p.email}</strong>. <a href="${mailto}" style="color:var(--accent);text-decoration:underline">Click here if it didn't open →</a>`;
+    const r = form.getBoundingClientRect();
+    spawnBurst(r.left + r.width / 2, r.top + r.height / 2, curPalette.hex2, 36);
+    form.reset();
+    showToast("Opening Email App!");
   });
   $("footer-copy").textContent = `© ${new Date().getFullYear()} ${p.name.toUpperCase()} // WORLD V3`;
 
